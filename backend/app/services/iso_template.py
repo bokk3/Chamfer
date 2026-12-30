@@ -452,8 +452,8 @@ def title_block(sheet: Sheet, values: dict[str, str], language: str = "EN") -> N
                                                                      - sheet.measure(" ".join(words[k:]), size)))
                     lines = [" ".join(words[:cut]), " ".join(words[cut:])]
                 base = ry0 + 11.5 if key == "title" else ry1 - (2.4 if r == 0 else 2.0)  # clear of the next row's labels
-                # Leave room for ascenders and descenders when a field wraps.
-                line_spacing = size * 1.5
+                # Wrapped bilingual labels take up the extra space above the value.
+                line_spacing = size * 1.5 if len(label_lines) == 1 else size + 0.7
                 for i, ln in enumerate(lines):
                     sheet.text(ln, x0 + cx0 + 1.5, base - (len(lines) - 1 - i) * line_spacing, size, layer="TITLEBLOCK")
 
