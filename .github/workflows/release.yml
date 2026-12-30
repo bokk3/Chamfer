@@ -20,7 +20,10 @@ defaults:
 
 jobs:
   checks:
-    if: github.ref == 'refs/heads/main' && (!inputs.publish || github.actor == github.repository_owner)
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (!inputs.publish || (github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner))
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
@@ -53,7 +56,9 @@ jobs:
           dry-run: 'true'
 
   image:
-    if: inputs.publish && github.actor == github.repository_owner
+    if: >-
+      inputs.publish && github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -157,6 +162,9 @@ jobs:
         run: bash scripts/promote-release-image.sh
 
   release:
+    if: >-
+      inputs.publish && github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
     needs: [version, image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
