@@ -48,9 +48,18 @@ Write-Host "Bumping Chamfer: $Current -> $Next" -ForegroundColor Cyan
 
 # Update the Python manifest and its lockfile together.
 $Pyproject = Join-Path $Backend "pyproject.toml"
-Write-Utf8NoBom $Pyproject ((Get-Content -Raw -Encoding UTF8 $Pyproject) -replace '(?m)^version = "[^"]+"', "version = `"$Next`"")
-uv lock --project $Backend
-if ($LASTEXITCODE -ne 0) { throw "Could not update backend/uv.lock." }
+$UvLock = Join-Path $Backend "uv.lock"
+$OriginalPyproject = [System.IO.File]::ReadAllBytes($Pyproject)
+$OriginalUvLock = [System.IO.File]::ReadAllBytes($UvLock)
+try {
+    Write-Utf8NoBom $Pyproject ((Get-Content -Raw -Encoding UTF8 $Pyproject) -replace '(?m)^version = "[^"]+"', "version = `"$Next`"")
+    uv lock --project $Backend
+    if ($LASTEXITCODE -ne 0) { throw "Could not update backend/uv.lock." }
+} catch {
+    [System.IO.File]::WriteAllBytes($Pyproject, $OriginalPyproject)
+    [System.IO.File]::WriteAllBytes($UvLock, $OriginalUvLock)
+    throw
+}
 
 # npm updates the version in the manifest and both root fields in the lockfile.
 foreach ($Package in @("frontend", "website", "cloudflare-gateway")) {
