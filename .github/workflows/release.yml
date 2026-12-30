@@ -5,46 +5,33 @@ on:
     tags:
       - "v*.*.*"
 
-permissions:
-  contents: write
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   release:
     name: Create GitHub Release from CHANGELOG.md
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Extract release notes for tag
         id: notes
-        shell: bash
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          VER="${TAG#v}"
-          IS_PRE="false"
-          if [[ "$VER" == 0.* ]] || [[ "$VER" == *-* ]]; then
-            IS_PRE="true"
-          fi
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
-
-          python3 - "$VER" <<'PY' > release_notes.md
-          import re, sys, pathlib
-          ver = sys.argv[1]
-          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
-          m = re.search(rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
-          body = m.group(1).strip() if m else f"Release v{ver}."
-          print(body)
-          print("")
-          print("---")
-          print(f"**Docker Image:** `ghcr.io/bokk3/chamfer:{ver}` (or `ghcr.io/bokk3/chamfer:latest`)")
-          PY
+        run: bash scripts/release-notes.sh
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IS_PRERELEASE: ${{ steps.notes.outputs.prerelease }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            --title "Chamfer ${GITHUB_REF_NAME}" \
-            --notes-file release_notes.md \
-            $([ "${{ steps.notes.outputs.prerelease }}" = "true" ] && echo "--prerelease")
+          flags=()
+          [[ "$IS_PRERELEASE" != true ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --title "Chamfer $GITHUB_REF_NAME" --notes-file release_notes.md "${flags[@]}"

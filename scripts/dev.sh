@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PY="$ROOT/backend/.venv/bin/python"
 [ -x "$PY" ] || PY="$ROOT/backend/.venv/Scripts/python.exe"
 if [ ! -x "$PY" ]; then
-  echo "backend venv missing: cd backend && uv venv --python 3.12 && uv pip install -e '.[dev]'" >&2
+  echo "backend venv missing: cd backend && uv sync --locked --extra dev --no-install-project" >&2
   exit 1
 fi
 env_get() { [ -f "$ROOT/.env" ] && grep -E "^$1=" "$ROOT/.env" | tail -n1 | cut -d= -f2- | tr -d '\r' || true; }

@@ -18,11 +18,10 @@ The app runs on **http://127.0.0.1:8620** with live backend reload and persisten
 - **Backend (Python 3.12 + `uv`):**
   ```bash
   cd backend
-  uv venv .venv
-  # Install dependencies from pyproject.toml + [dev], then:
-  .venv/bin/pytest -q
+  uv sync --locked --extra dev --no-install-project
+  uv run --locked --extra dev --no-install-project pytest -q
   ```
-- **Frontend (Node 22):**
+- **Frontend (Node 22.24 or newer in the Node 22 series):**
   ```bash
   cd frontend
   npm ci
@@ -68,4 +67,13 @@ Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/wo
 1. Create a topic branch from `main` (`feat/<topic>` or `fix/<topic>`).
 2. Add focused unit/integration tests under `backend/tests/`.
 3. Verify `pytest`, `frontend` build, and (if docs changed) `website` build.
-4. Open a PR using the repository PR template - GitHub Actions CI will run backend, frontend, website, and Docker smoke tests automatically.
+4. Run `bash scripts/check-no-em-dashes.sh` from the repository root. See [AGENTS.md](AGENTS.md) for the punctuation rule.
+5. Open a PR using the repository PR template. GitHub Actions checks the backend, frontend, website, Cloudflare gateway, and Docker image.
+
+## 5. Dependency Updates
+
+Commit dependency manifests and lockfiles together. For Python, run `uv lock --upgrade-package <package>` in `backend/` to update one package. For JavaScript, run `npm update <package>` in the affected package directory, then run its checks with a clean `npm ci`.
+
+The website overrides SVGO's selector dependencies to use patched releases. Remove the overrides when SVGO accepts those versions directly and the website audit stays clear.
+
+Dependabot covers the repository while hosted Renovate is being set up. To switch, grant the [Mend Renovate app](https://github.com/apps/renovate) access to Chamfer, then open a PR that enables `renovate.json` and removes `.github/dependabot.yml` together. Keep Dependabot alerts enabled and confirm the switch when Renovate creates its Dependency Dashboard or opens an update PR. Review and merge update PRs manually.

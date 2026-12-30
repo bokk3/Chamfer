@@ -1,9 +1,9 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 
 # =============================================================================
 # Stage 1 - Build React / Vite / Three.js Frontend SPA
 # =============================================================================
-FROM node:22-slim AS frontend-builder
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS frontend-builder
 
 WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -17,25 +17,22 @@ RUN npm run build
 # =============================================================================
 # Stage 2 - Install Python 3.12 Backend Dependencies (build123d / OCCT / etc.)
 # =============================================================================
-FROM python:3.12-slim-bookworm AS backend-builder
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS backend-builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.10.9@sha256:10902f58a1606787602f303954cea099626a4adb02acbac4c69920fe9d278f82 /uv /usr/local/bin/uv
 
 WORKDIR /app/backend
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 
-COPY backend/pyproject.toml ./
-RUN uv venv /app/backend/.venv \
-    && python3 -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))" > /tmp/requirements.txt \
-    && uv pip install --python /app/backend/.venv/bin/python -r /tmp/requirements.txt \
-    && rm /tmp/requirements.txt
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
 
 
 # =============================================================================
 # Stage 3 - Lean Production Runtime Image
 # =============================================================================
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS runtime
 
 ARG CHAMFER_VERSION=0.8.0
 
