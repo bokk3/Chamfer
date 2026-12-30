@@ -1,9 +1,16 @@
-name: GitHub Release
+name: Release Chamfer
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish images and a GitHub Release from the current main commit
+        type: boolean
+        default: false
+
+concurrency:
+  group: chamfer-release
+  cancel-in-progress: false
 
 permissions: {}
 
@@ -12,8 +19,85 @@ defaults:
     shell: bash
 
 jobs:
+  checks:
+    if: github.ref == 'refs/heads/main' && (!inputs.publish || github.actor == github.repository_owner)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.semVer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: michielvha/gitversion-tag-action@edd24f53fc70559e3337cd3dcf1ccc56b4d57f57 # v7.0.11
+        id: version
+        with:
+          configFilePath: GitVersion.yml
+          dry-run: 'true'
+
+      - name: Preview release notes
+        if: ${{ !inputs.publish }}
+        uses: vhco-pro/gh-release-action@4cffda0616b19c9aa3a818757499eb4e8ddcb8e4 # v0.2.4
+        with:
+          tag: v${{ steps.version.outputs.semVer }}
+          dry-run: 'true'
+
+  image:
+    if: inputs.publish && github.actor == github.repository_owner
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.publish.outputs.release-digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the exact version is available
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: bash scripts/check-release-version.sh
+
+      - name: Publish and verify the image
+        id: publish
+        uses: michielvha/docker-release-action@2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # v2.0.1
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+          project: chamfer
+          version: ${{ needs.version.outputs.version }}
+          build-args: CHAMFER_VERSION=${{ needs.version.outputs.version }}
+          cache-from: type=gha,scope=chamfer
+          cache-to: type=gha,scope=chamfer,mode=max
+          trivy-scan: 'true'
+          trivy-severity: HIGH,CRITICAL
+          trivy-exit-code: '1'
+          cosign-sign: 'true'
+          sbom: 'true'
+          attest-provenance: 'true'
+          attest-sbom: 'true'
+
   release:
-    name: Create GitHub Release from CHANGELOG.md
+    needs: [version, image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -21,17 +105,26 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          persist-credentials: false
+          fetch-depth: 0
 
-      - name: Extract release notes for tag
-        id: notes
-        run: bash scripts/release-notes.sh
-
-      - name: Publish GitHub Release
+      - name: Tag the checked commit
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IS_PRERELEASE: ${{ steps.notes.outputs.prerelease }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: |
-          flags=()
-          [[ "$IS_PRERELEASE" != true ]] || flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" --title "Chamfer $GITHUB_REF_NAME" --notes-file release_notes.md "${flags[@]}"
+          tag="v$RELEASE_VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$tag" -m "Chamfer $tag"
+          git push origin "refs/tags/$tag:refs/tags/$tag"
+
+      - name: Record the published image digest
+        env:
+          IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
+        run: printf 'ghcr.io/%s@%s\n' "${GITHUB_REPOSITORY,,}" "$IMAGE_DIGEST" > container-image.txt
+
+      - uses: vhco-pro/gh-release-action@4cffda0616b19c9aa3a818757499eb4e8ddcb8e4 # v0.2.4
+        with:
+          tag: v${{ needs.version.outputs.version }}
+          files: container-image.txt

@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/bokk3/Chamfer/actions/workflows/ci.yml"><img src="https://github.com/bokk3/Chamfer/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/bokk3/Chamfer/pkgs/container/chamfer"><img src="https://img.shields.io/badge/docker-ghcr.io%2Fbokk3%2Fchamfer-13767c?logo=docker&logoColor=white" alt="GHCR Docker Image"></a>
-  <a href="https://github.com/bokk3/Chamfer/releases"><img src="https://img.shields.io/badge/release-v0.8.0-1d2024" alt="Release v0.8.0"></a>
+  <a href="https://github.com/bokk3/Chamfer/releases"><img src="https://img.shields.io/github/v/release/bokk3/Chamfer?include_prereleases" alt="Latest Chamfer release"></a>
   <img src="https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/react-19-61dafb?logo=react&logoColor=1d2024" alt="React 19">
 </p>
@@ -29,6 +29,7 @@
 git clone https://github.com/bokk3/Chamfer.git
 cd Chamfer
 cp .env.example .env
+mkdir -p data
 # Set DEEPSEEK_API_KEY in .env (or DEEPSEEK_MOCK=true for offline/demo mode)
 docker compose up -d --build
 ```
@@ -38,8 +39,8 @@ Open **http://127.0.0.1:8620** in your browser.
 | Deployment Mode | Command | Notes |
 |---|---|---|
 | **Standard (Local Build)** | `docker compose up -d --build` | FastAPI + OCCT/build123d + React/Three.js SPA on `127.0.0.1:8620`, persistent `./data` |
-| **Prebuilt GHCR Image** | `docker compose pull && docker compose up -d` | Pulls `ghcr.io/bokk3/chamfer:latest` |
-| **With Free Open-Source Toolchains** | `INSTALL_FEM=1 INSTALL_SLICER=1 INSTALL_FREECAD=1 docker compose up -d --build` | Bundles `gmsh` + `calculix-ccx`, `prusa-slicer`, and `freecad-python3` inside the container |
+| **Prebuilt GHCR Image** | `docker compose pull && docker compose up -d --no-build` | Set `CHAMFER_IMAGE` in `.env` to the digest listed in the GitHub Release |
+| **With Free Open-Source Toolchains** | `CHAMFER_BUILD_TARGET=workshop INSTALL_FEM=1 INSTALL_SLICER=1 INSTALL_FREECAD=1 docker compose up -d --build` | Bundles `gmsh` + `calculix-ccx`, `prusa-slicer`, and `freecad-python3` inside the container |
 | **With Cloudflare Tunnel Sidecar** | `docker compose --profile tunnel up -d` | Adds zero-trust `cloudflared` edge with fail-closed HMAC auth |
 | **Live-Reload Development** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` | Mounts `./backend/app` with `uvicorn --reload` |
 

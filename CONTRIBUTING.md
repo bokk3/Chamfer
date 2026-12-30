@@ -52,13 +52,11 @@ Chamfer follows **Semantic Versioning 2.0.0** and is currently in pre-1.0 (`0.MI
 - **`MINOR` (`0.x.0`):** new features, templates, CAM/3D-print capabilities, or schema additions.
 - **`MAJOR` (`1.0.0`):** reserved for the first frozen production API & schema milestone.
 
-The root `VERSION` file is the source of truth. Run the PowerShell bump helper with `uv` and `npm` available so the manifests and lockfiles stay in sync.
+Use Conventional Commits for merge titles so GitVersion can read the changes on `main`. While Chamfer is pre-1.0, `feat:` and breaking commits increment the minor version. Fixes and maintenance commits increment the patch version. The version rule for 1.0 is a separate project decision.
 
-```powershell
-.\scripts\bump-version.ps1 patch    # or: minor | major | 0.7.1
-```
+From the **Release Chamfer** workflow, select `main` and leave **publish** off to run the checks and preview the next version and notes. To publish, the owner runs the workflow again with **publish** on. Green checks are required for that run's commit. The workflow publishes the exact version to GHCR, runs the shared security checks, then creates the Git tag and GitHub Release. The release includes the image digest. The repository's `VERSION` file is the fallback for local builds. Released images report the GitVersion result.
 
-Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/workflows/release.yml`) and versioned Docker images on **GHCR** (`ghcr.io/bokk3/chamfer:0.7.0`, `:0.7`, `:latest`).
+The shared Docker action writes the version and `latest` tags before scanning and signing. For deployments, use the digest from the completed GitHub Release. If the image job succeeds and the GitHub Release job fails, rerun the failed job in the same workflow run. If the image job fails after pushing, inspect the existing digest and complete the missing security checks before publishing a release. The workflow refuses to replace an existing version.
 
 ---
 
