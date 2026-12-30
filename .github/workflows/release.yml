@@ -95,7 +95,7 @@ jobs:
           cache-from: type=gha,scope=chamfer
           cache-to: type=gha,scope=chamfer,mode=max
 
-      - name: Log in for digest verification and promotion
+      - name: Log in for digest verification and attestation
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -156,16 +156,41 @@ jobs:
           sbom-path: sbom.spdx.json
           push-to-registry: true
 
+  promote:
+    if: >-
+      inputs.publish && github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    needs: [version, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
       - name: Promote the verified digest
         env:
-          IMAGE_DIGEST: ${{ steps.image.outputs.image-digest }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/chamfer
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
         run: bash scripts/promote-release-image.sh
 
   release:
     if: >-
       inputs.publish && github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner
-    needs: [version, image]
+    needs: [version, image, promote]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
