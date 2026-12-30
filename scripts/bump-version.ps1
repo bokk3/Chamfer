@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Bump Chamfer's SemVer version across VERSION, all package manifests, Dockerfile, README badge, and CHANGELOG.md.
+    Bump Chamfer's SemVer version across VERSION, package manifests and lockfiles, Dockerfile, README, and CHANGELOG.md.
 
 .EXAMPLE
     .\scripts\bump-version.ps1 patch           # 0.7.0 -> 0.7.1
@@ -39,27 +39,28 @@ switch ($Target.ToLowerInvariant()) {
     }
 }
 
+Get-Command -Name uv, npm -ErrorAction Stop | Out-Null
+$Backend = Join-Path $Root "backend"
+uv lock --check --project $Backend
+if ($LASTEXITCODE -ne 0) { throw "The backend lockfile must be current before bumping the version." }
+
 Write-Host "Bumping Chamfer: $Current -> $Next" -ForegroundColor Cyan
 
-# 1. Root VERSION
-Write-Utf8NoBom $VersionFile "$Next`n"
+# Update the Python manifest and its lockfile together.
+$Pyproject = Join-Path $Backend "pyproject.toml"
+Write-Utf8NoBom $Pyproject ((Get-Content -Raw -Encoding UTF8 $Pyproject) -replace '(?m)^version = "[^"]+"', "version = `"$Next`"")
+uv lock --project $Backend
+if ($LASTEXITCODE -ne 0) { throw "Could not update backend/uv.lock." }
 
-# 2. backend/pyproject.toml
-$pyproj = Join-Path $Root "backend\pyproject.toml"
-Write-Utf8NoBom $pyproj ((Get-Content -Raw -Encoding UTF8 $pyproj) -replace '(?m)^version = "[^"]+"', "version = `"$Next`"")
-
-# 3. JSON manifests
-foreach ($rel in @(
-    "frontend\package.json",
-    "website\package.json",
-    "cloudflare-gateway\package.json",
-    "fusion_addin\ChamferCamBridge\ChamferCamBridge.manifest"
-)) {
-    $p = Join-Path $Root $rel
-    if (Test-Path $p) {
-        Write-Utf8NoBom $p ((Get-Content -Raw -Encoding UTF8 $p) -replace '(?m)^(\s*"version"\s*:\s*)"[^"]+"', "`$1`"$Next`"")
-    }
+# npm updates the version in the manifest and both root fields in the lockfile.
+foreach ($Package in @("frontend", "website", "cloudflare-gateway")) {
+    npm --prefix (Join-Path $Root $Package) version $Next --no-git-tag-version --ignore-scripts --allow-same-version
+    if ($LASTEXITCODE -ne 0) { throw "Could not update $Package version files." }
 }
+
+$FusionManifest = Join-Path $Root "fusion_addin/ChamferCamBridge/ChamferCamBridge.manifest"
+Write-Utf8NoBom $FusionManifest ((Get-Content -Raw -Encoding UTF8 $FusionManifest) -replace '(?m)^(\s*"version"\s*:\s*)"[^"]+"', "`$1`"$Next`"")
+Write-Utf8NoBom $VersionFile "$Next`n"
 
 # 4. Dockerfile default build-arg
 $df = Join-Path $Root "Dockerfile"
@@ -85,14 +86,16 @@ Write-Host "Updated all manifests to v$Next." -ForegroundColor Green
 if ($Commit) {
     Push-Location $Root
     try {
-        git add VERSION CHANGELOG.md README.md Dockerfile backend/pyproject.toml frontend/package.json website/package.json cloudflare-gateway/package.json fusion_addin/ChamferCamBridge/ChamferCamBridge.manifest
+        git add -- VERSION CHANGELOG.md README.md Dockerfile backend/pyproject.toml backend/uv.lock frontend/package.json frontend/package-lock.json website/package.json website/package-lock.json cloudflare-gateway/package.json cloudflare-gateway/package-lock.json fusion_addin/ChamferCamBridge/ChamferCamBridge.manifest
+        if ($LASTEXITCODE -ne 0) { throw "Could not stage release files." }
         git commit -m "chore(release): v$Next"
+        if ($LASTEXITCODE -ne 0) { throw "Could not create the release commit." }
         git tag -a "v$Next" -m "Chamfer v$Next"
-        Write-Host "Created commit and annotated tag v$Next. Run: git push origin main --follow-tags" -ForegroundColor Green
+        if ($LASTEXITCODE -ne 0) { throw "Could not create the release tag." }
+        Write-Host "Created local commit and annotated tag v$Next." -ForegroundColor Green
     } finally {
         Pop-Location
     }
 } else {
-    Write-Host "Review CHANGELOG.md, then run:" -ForegroundColor Gray
-    Write-Host "  git add -A && git commit -m `"chore(release): v$Next`" && git tag -a `"v$Next`" -m `"Chamfer v$Next`" && git push origin main --follow-tags"
+    Write-Host "Review the version changes and CHANGELOG.md before committing." -ForegroundColor Gray
 }

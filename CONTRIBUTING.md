@@ -52,7 +52,7 @@ Chamfer follows **Semantic Versioning 2.0.0** and is currently in pre-1.0 (`0.MI
 - **`MINOR` (`0.x.0`):** new features, templates, CAM/3D-print capabilities, or schema additions.
 - **`MAJOR` (`1.0.0`):** reserved for the first frozen production API & schema milestone.
 
-The single source of truth is the root `VERSION` file. Use the bump helper so all manifests stay in sync:
+The root `VERSION` file is the source of truth. Run the PowerShell bump helper with `uv` and `npm` available so the manifests and lockfiles stay in sync.
 
 ```powershell
 .\scripts\bump-version.ps1 patch    # or: minor | major | 0.7.1
