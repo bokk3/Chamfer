@@ -35,11 +35,12 @@ def test_docker_files_exist_and_keep_host_loopback_and_secrets_safe():
     df_text = dockerfile.read_text(encoding="utf-8")
     assert "CHAMFER_IN_CONTAINER=1" in df_text
     assert "HEALTHCHECK" in df_text
+    assert "USER nonroot:nonroot" in df_text
     assert "USER chamfer" in df_text
 
-    di_text = dockerignore.read_text(encoding="utf-8")
-    for secret_pat in (".env", "data/", "docs/Examples/"):
-        assert secret_pat in di_text
+    patterns = dockerignore.read_text(encoding="utf-8").splitlines()
+    assert patterns[0] == "**"
+    assert all(not rule.startswith(("!.env", "!data", "!docs")) for rule in patterns)
 
     cmp_text = compose.read_text(encoding="utf-8")
     assert "127.0.0.1:${CHAMFER_PORT:-${PORT:-8620}}:8000" in cmp_text

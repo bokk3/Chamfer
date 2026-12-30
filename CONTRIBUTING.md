@@ -52,13 +52,11 @@ Chamfer follows **Semantic Versioning 2.0.0** and is currently in pre-1.0 (`0.MI
 - **`MINOR` (`0.x.0`):** new features, templates, CAM/3D-print capabilities, or schema additions.
 - **`MAJOR` (`1.0.0`):** reserved for the first frozen production API & schema milestone.
 
-The root `VERSION` file is the source of truth. Run the PowerShell bump helper with `uv` and `npm` available so the manifests and lockfiles stay in sync.
+Use Conventional Commits for merge titles so GitVersion can read the changes on `main`. While Chamfer is pre-1.0, `feat:` and breaking commits increment the minor version. Fixes and maintenance commits increment the patch version. The version rule for 1.0 is a separate project decision.
 
-```powershell
-.\scripts\bump-version.ps1 patch    # or: minor | major | 0.7.1
-```
+From the **Release Chamfer** workflow, select `main` and leave **publish** off to run the checks and preview the next version and notes. To publish, the owner runs the workflow again with **publish** on. Green checks are required for that run's commit. The workflow uploads the image by digest, scans and smoke-tests it, then signs and attests that digest. Only then does it publish the version and `latest` tags and create the Git tag and GitHub Release. The release includes the image digest. The repository's `VERSION` file is the fallback for local builds. Released images report the GitVersion result.
 
-Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/workflows/release.yml`) and versioned Docker images on **GHCR** (`ghcr.io/bokk3/chamfer:0.7.0`, `:0.7`, `:latest`).
+For deployments, use the digest from the completed GitHub Release. If promotion or release creation fails after the image passes its checks, the owner can rerun the failed jobs in the same workflow run. A promotion retry reuses the verified digest while the checked commit is still the tip of `main`. It preserves any exact version tag that already points to that digest. If a security check fails, the candidate digest remains untagged. Fix the issue and rerun before releasing.
 
 ---
 

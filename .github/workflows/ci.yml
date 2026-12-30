@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -133,6 +133,30 @@ jobs:
           docker run --rm --volume "$PWD:/repo:ro" --workdir /repo
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
 
+  version-preview:
+    name: GitVersion preview
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: michielvha/gitversion-tag-action@edd24f53fc70559e3337cd3dcf1ccc56b4d57f57 # v7.0.11
+        id: version
+        with:
+          configFilePath: GitVersion.yml
+          dry-run: 'true'
+
+      - name: Preview release notes
+        uses: vhco-pro/gh-release-action@4cffda0616b19c9aa3a818757499eb4e8ddcb8e4 # v0.2.4
+        with:
+          tag: v${{ steps.version.outputs.semVer }}
+          dry-run: 'true'
+
   docker:
     name: Docker Image Build & Health Smoke Test
     runs-on: ubuntu-latest
@@ -156,8 +180,11 @@ jobs:
           context: .
           load: true
           tags: chamfer:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          build-args: CHAMFER_VERSION=0.8.999
+          cache-from: type=gha,scope=chamfer
+          cache-to: type=gha,scope=chamfer,mode=max
 
-      - name: Smoke-test container /api/health
+      - name: Smoke-test the read-only container and STEP export
+        env:
+          CHAMFER_EXPECTED_VERSION: 0.8.999
         run: bash scripts/smoke-test-image.sh chamfer:ci

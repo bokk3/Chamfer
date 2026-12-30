@@ -3,14 +3,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: ${CHAMFER_BUILD_TARGET:-runtime}
       args:
         # Set to 1 to bundle optional free open-source CLIs inside the image:
         INSTALL_FEM: ${INSTALL_FEM:-0}
         INSTALL_SLICER: ${INSTALL_SLICER:-0}
         INSTALL_FREECAD: ${INSTALL_FREECAD:-0}
-    # Pull prebuilt image with `docker compose pull` or build locally with `docker compose up -d --build`
-    image: ${CHAMFER_IMAGE:-ghcr.io/bokk3/chamfer:latest}
+    # Set CHAMFER_IMAGE to a released digest to pull from GHCR.
+    image: ${CHAMFER_IMAGE:-chamfer:local}
     container_name: chamfer
+    user: "${CHAMFER_UID:-1000}:${CHAMFER_GID:-1000}"
     restart: unless-stopped
     init: true
     shm_size: "512m"

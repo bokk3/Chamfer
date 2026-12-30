@@ -14,6 +14,11 @@ While Chamfer is below `1.0.0`, **`0.MINOR.PATCH`** is used strictly:
 
 ## [Unreleased]
 
+### Changed
+
+- The default container uses a distroless non-root runtime. Select the `workshop` target to bundle optional workshop tools.
+- An owner-triggered release runs CI, uses GitVersion to calculate the next version, and publishes the image and GitHub Release from the same commit.
+
 ### Fixed
 
 - Local Docker Compose starts without a Cloudflare Tunnel token. Set the token when you enable the tunnel profile.

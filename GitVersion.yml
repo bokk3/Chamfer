@@ -1,0 +1,24 @@
+workflow: GitHubFlow/v1
+tag-prefix: '[vV]?'
+# Chamfer reserves 1.0 for an explicit API stability decision.
+major-version-bump-message: '(?!)'
+minor-version-bump-message: '(?m)(^feat(\([^)]+\))?:\s|^[a-zA-Z]+(\([^)]+\))?!:|^BREAKING[ -]CHANGE:)'
+patch-version-bump-message: '(?m)^(fix|chore|perf|refactor|revert)(\([^)]+\))?:\s'
+commit-message-incrementing: Enabled
+strategies:
+  - Fallback
+  - MergeMessage
+  - TaggedCommit
+  - TrackReleaseBranches
+  - VersionInBranchName
+branches:
+  main:
+    regex: ^main$
+    label: ''
+    increment: None
+    prevent-increment:
+      of-merged-branch: true
+      when-current-commit-tagged: true
+    track-merge-message: true
+    is-main-branch: true
+    mode: ContinuousDeployment
