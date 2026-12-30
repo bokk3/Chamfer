@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+remote_main=$(git ls-remote --heads origin main | cut -f1)
+if [[ "$remote_main" != "$(git rev-parse HEAD)" ]]; then
+  echo 'Dispatch the release from the current main commit.' >&2
+  exit 1
+fi
+if [[ "${1:-}" == '--head-only' ]]; then
+  exit 0
+fi
+
 version="${RELEASE_VERSION:?Missing release version}"
 image="${IMAGE:?Missing container image}"
 if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
   echo "Expected a stable version, received $version." >&2
-  exit 1
-fi
-
-if [[ "$(git ls-remote --heads origin main | cut -f1)" != "$(git rev-parse HEAD)" ]]; then
-  echo 'Dispatch the release from the current main commit.' >&2
   exit 1
 fi
 

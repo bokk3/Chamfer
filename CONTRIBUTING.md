@@ -56,7 +56,7 @@ Use Conventional Commits for merge titles so GitVersion can read the changes on 
 
 From the **Release Chamfer** workflow, select `main` and leave **publish** off to run the checks and preview the next version and notes. To publish, the owner runs the workflow again with **publish** on. Green checks are required for that run's commit. The workflow uploads the image by digest, scans and smoke-tests it, then signs and attests that digest. Only then does it publish the version and `latest` tags and create the Git tag and GitHub Release. The release includes the image digest. The repository's `VERSION` file is the fallback for local builds. Released images report the GitVersion result.
 
-For deployments, use the digest from the completed GitHub Release. If promotion or release creation fails after the image passes its checks, the owner can rerun the failed jobs in the same workflow run. They reuse the verified digest and preserve any exact version tag that already points to it. If a security check fails, the candidate digest remains untagged. Fix the issue and rerun before releasing.
+For deployments, use the digest from the completed GitHub Release. If promotion or release creation fails after the image passes its checks, the owner can rerun the failed jobs in the same workflow run. A promotion retry reuses the verified digest while the checked commit is still the tip of `main`. It preserves any exact version tag that already points to that digest. If a security check fails, the candidate digest remains untagged. Fix the issue and rerun before releasing.
 
 ---
 

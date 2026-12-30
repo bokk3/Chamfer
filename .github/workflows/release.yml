@@ -184,7 +184,9 @@ jobs:
           IMAGE: ghcr.io/${{ github.repository_owner }}/chamfer
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
           IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
-        run: bash scripts/promote-release-image.sh
+        run: |
+          bash scripts/check-release-version.sh --head-only
+          bash scripts/promote-release-image.sh
 
   release:
     if: >-
