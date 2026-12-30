@@ -4,19 +4,19 @@ Deze gids beschrijft de drie geavanceerde geometrie- en bewerkingsmodules die de
 
 ---
 
-## 1. v4.0 — STEP+PDF Dual-Input & 3D-DFM v3
+## 1. v4.0 - STEP+PDF Dual-Input & 3D-DFM v3
 
 Voor complexe 3D-delen (vrije vormen, schuine vlakken, gietstukken, 5-assige behuizingen) is het onnodig én foutgevoelig om 3D-geometrie uit een 2D-PDF te reconstrueren wanneer de klant al een STEP-bestand meestuurt.
 
 ### Workflow
-1. **Complexity Gatekeeper:** Wanneer een complexe 2D-PDF wordt geüpload zonder STEP, herkent de gatekeeper automatisch complexe 3D-kenmerken en pauzeert de job in status `awaiting_step`. De operator krijgt direct een banner (`ComplexityGatekeeperBanner`) om het klant-STEP te koppelen (`POST /api/jobs/{id}/attach-step`) — of bewust door te forceren als 2.5D (`POST /api/jobs/{id}/force-2-5d`).
+1. **Complexity Gatekeeper:** Wanneer een complexe 2D-PDF wordt geüpload zonder STEP, herkent de gatekeeper automatisch complexe 3D-kenmerken en pauzeert de job in status `awaiting_step`. De operator krijgt direct een banner (`ComplexityGatekeeperBanner`) om het klant-STEP te koppelen (`POST /api/jobs/{id}/attach-step`) - of bewust door te forceren als 2.5D (`POST /api/jobs/{id}/force-2-5d`).
 2. **Directe Dual-Input Upload:** Upload STEP + PDF in één keer via `DualInputUpload` (`POST /api/jobs/dual-input`).
-   - De **klant-STEP blijft 100% ongewijzigd** (zero geometry loss — nooit herbouwd uit een mesh of 2D-schets).
+   - De **klant-STEP blijft 100% ongewijzigd** (zero geometry loss - nooit herbouwd uit een mesh of 2D-schets).
    - De PDF wordt gelezen voor PMI/callouts: schroefdraad (`M8 ↧12`), passingen (`Ø20 H7`), oppervlakteruwheid (`Ra 0.8`), geometrische toleranties.
 3. **Interactieve B-Rep Face Binder (`StepFaceBinder`):**
    - De backend inventariseert alle analytische B-Rep-vlakken (`GET /api/jobs/{id}/dual-input/inventory`) en doet automatische voorstellen om elke PDF-callout aan exacte `face_index`-nummers te koppelen (`GET /api/jobs/{id}/dual-input/bindings`).
    - De operator klikt in de 3D-viewer op vlakken om koppelingen te bevestigen of bij te sturen (`PATCH /api/jobs/{id}/dual-input/bindings/{callout_id}`).
-4. **XCAF AP214/AP242 Export:** `POST /api/jobs/{id}/dual-input/export-xcaf` schrijft de gebonden toleranties en CAM-kleuren terug op de originele B-Rep-vlakken als XCAF-gekleurde STEP — direct klaar voor Tier 2 FreeCAD of Tier 3 Fusion 360.
+4. **XCAF AP214/AP242 Export:** `POST /api/jobs/{id}/dual-input/export-xcaf` schrijft de gebonden toleranties en CAM-kleuren terug op de originele B-Rep-vlakken als XCAF-gekleurde STEP - direct klaar voor Tier 2 FreeCAD of Tier 3 Fusion 360.
 5. **3D-DFM v3 (`OCP` + `trimesh`):** `GET /api/jobs/{id}/dfm-3d` analyseert de echte 3D B-Rep op:
    - **Dunne wanden** (3D raycasting),
    - **Kleine inwendige afrondingsstralen** (te klein voor beschikbare frezen),
@@ -25,7 +25,7 @@ Voor complexe 3D-delen (vrije vormen, schuine vlakken, gietstukken, 5-assige beh
 
 ---
 
-## 2. v4.5 — Turn-Mill Rotationele CAD & CAM
+## 2. v4.5 - Turn-Mill Rotationele CAD & CAM
 
 Voor draaiwerk en draai-freeswerk (assen, bussen, naven, koppelstukken met C/Y-as nabewerking) introduceert v4.5 `PartSpec v3.0`.
 
@@ -46,7 +46,7 @@ Om halve/dubbele diameterfouten op de draaibank uit te sluiten, hanteert het pla
 
 ---
 
-## 3. v4.8 — 5-Assige Toegankelijkheid, Multi-Setup 85%-Handoff & Calculatie v2
+## 3. v4.8 - 5-Assige Toegankelijkheid, Multi-Setup 85%-Handoff & Calculatie v2
 
 Wanneer een onderdeel vanuit meerdere richtingen of onder een hoek (3+2 of 5-as) bewerkt moet worden, berekent v4.8 automatisch de optimale machine-opspanning, toegankelijkheid en kostprijs.
 

@@ -29,7 +29,7 @@ from app.services.verifier import build_report
 
 
 # --------------------------------------------------------------------------- #
-# Pillar 1 — Automatic Drawing Photo Preprocessing
+# Pillar 1 - Automatic Drawing Photo Preprocessing
 # --------------------------------------------------------------------------- #
 
 
@@ -134,7 +134,7 @@ def test_from_image_endpoint_runs_preprocessing(client_factory, settings):
 
 
 # --------------------------------------------------------------------------- #
-# Pillar 2 — Existing Pre-Cut Blank / Rework Mode
+# Pillar 2 - Existing Pre-Cut Blank / Rework Mode
 # --------------------------------------------------------------------------- #
 
 
@@ -246,7 +246,7 @@ def test_rework_blank_mode_full_cad_minimal_cam_dfm_qc(settings):
 
 
 # --------------------------------------------------------------------------- #
-# Pillar 3 — 24° Trapezoid Seal Groove, Heavy Metric Tooling & DIN Flange
+# Pillar 3 - 24° Trapezoid Seal Groove, Heavy Metric Tooling & DIN Flange
 # --------------------------------------------------------------------------- #
 
 

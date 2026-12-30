@@ -1,4 +1,4 @@
-# EU (EN ISO) 2D Technical Drawing Engine, Sketch Ingestion & Benchmark — Agent Specification
+# EU (EN ISO) 2D Technical Drawing Engine, Sketch Ingestion & Benchmark - Agent Specification
 
 > **Companion document to:** `ARCHITECTURE.md`  
 > **Scope:** Unified Model-Based Definition (MBD) workflow that keeps `PartSpec` as the single source of truth to deterministically generate both CNC-ready `.step` files and EN ISO 2D technical drawings (`.pdf`, `.svg`, `.dxf`), adds a printable ArUco A4 sketch workflow + DXF/STEP fast paths, and establishes an automated round-trip benchmark harness.
@@ -7,7 +7,7 @@
 
 ## 1. Mission & Core Architectural Principles
 
-### 1.1 Model-Based Definition (Single Source of Truth — No "Telephone Game")
+### 1.1 Model-Based Definition (Single Source of Truth - No "Telephone Game")
 Never convert a rough sketch into a 2D PDF and feed that PDF back through Vision AI to generate a STEP file (`Sketch -> AI -> 2D PDF -> AI -> STEP`). Double translation compounds errors.
 
 Instead, `PartSpec` (`backend/app/schemas/part_spec.py`) is the **single canonical source of truth**:
@@ -17,7 +17,7 @@ Instead, `PartSpec` (`backend/app/schemas/part_spec.py`) is the **single canonic
    - **2D Workshop Documentation:** EN ISO technical drawing `drawing.pdf` (plus optional `.svg` / `.dxf`) via `drawing_engine.py`, saved per revision alongside `model.step`.
    - Because both artifacts derive from the exact same `PartSpec` and B-Rep solid, the 2D drawing and 3D STEP match by definition.
 
-### 1.2 Explicit Exception — Synthetic Round-Trip Benchmark
+### 1.2 Explicit Exception - Synthetic Round-Trip Benchmark
 Feeding generated EN ISO PDFs back through the PDF-to-STEP pipeline is strictly reserved for the automated benchmark suite (`roundtrip_bench.py`) in Phase 2. Note that synthetic PDFs are "cleaner" than real customer scans; therefore, benchmarks MUST always combine synthetic round-trip runs with real workshop fixture PDFs.
 
 ### 1.3 Default Workshop Configuration Decisions (Overridable per Part)
@@ -26,7 +26,7 @@ Unless overridden in `PartSpec.drawing_metadata` or `.env`:
 - **Drawing Language:** English ISO standard headers & callouts (`THRU`, `CBORE`) with optional bilingual (`EN/NL`) title block labels for maximum Vision/machinist consistency.
 - **General Tolerance:** `ISO 2768-mK` default (overrideable per part).
 - **Dimensioning Mode:** Fully automated baseline dimensioning + standardized callouts derived semantically from `PartSpec`, cleanly separated per orthographic view.
-- **Approval Status:** Every generated drawing defaults to `DRAFT` ("Getekend / Gecontroleerd" — Drawn / Checked fields left open for human sign-off).
+- **Approval Status:** Every generated drawing defaults to `DRAFT` ("Getekend / Gecontroleerd" - Drawn / Checked fields left open for human sign-off).
 
 ---
 
@@ -56,7 +56,7 @@ Use consistent ISO symbols rendered as true vector text (never rasterized bitmap
 
 ## 3. Ingestion Routes (4 Pathways by Input Source)
 
-### Route A — Paper Hand Sketch via Printable ArUco A4 Template (Recommended for Own Workshop Parts)
+### Route A - Paper Hand Sketch via Printable ArUco A4 Template (Recommended for Own Workshop Parts)
 Freehand sketches on blank paper are error-prone for Vision AI and perspective correction. Instead, provide a structured **printable A4 PDF template** (`GET /api/templates/sketch-a4.pdf`):
 
 1. **Template Design (`sketch_template.py`):**
@@ -76,9 +76,9 @@ Freehand sketches on blank paper are error-prone for Vision AI and perspective c
    - Missing critical dimensions (e.g., plate thickness `Z` or pocket depth) populate `missing_dimensions` with `blocking: true`, pausing the job in status `awaiting_dimensions` until the operator confirms/enters all values in the Spec tab.
    - On confirmation (`PATCH /api/jobs/{job_id}/spec`), the backend immediately builds `model.step`, `preview.glb`, and the clean EN ISO `drawing.pdf`.
 
-### Route B — Quick Sketch in a CAD / Drawing Program
+### Route B - Quick Sketch in a CAD / Drawing Program
 - **From 3D CAD (FreeCAD, Onshape, Fusion 360):** Export `.step` directly and upload via `POST /api/jobs/from-step`. **Never** export 3D -> 2D PDF -> Vision -> STEP. The backend imports the B-Rep STEP directly, runs DFM validation (`verifier.py`), applies CAM face color-coding (AP214/XCAF), and optionally generates the EN ISO `drawing.pdf`.
-- **From 2D CAD (QCAD, LibreCAD, AutoCAD LT):** Prefer uploading a **layered `.dxf`** (`POST /api/jobs/from-dxf`) parsed 100% deterministically via `ezdxf` — zero AI calls, zero hallucination risk:
+- **From 2D CAD (QCAD, LibreCAD, AutoCAD LT):** Prefer uploading a **layered `.dxf`** (`POST /api/jobs/from-dxf`) parsed 100% deterministically via `ezdxf` - zero AI calls, zero hallucination risk:
 
 | DXF Layer Name | Mapped `PartSpec` Entity | Example |
 |---|---|---|
@@ -91,7 +91,7 @@ Freehand sketches on blank paper are error-prone for Vision AI and perspective c
 
 *(If a user exports a 2D PDF from QCAD/LibreCAD instead of DXF, it routes through Route C provided it meets the checklist below, though DXF or Route A is strictly preferred.)*
 
-### Route C — Customer Drawings (PDF)
+### Route C - Customer Drawings (PDF)
 Processed by the existing PDF-to-STEP pipeline (`ARCHITECTURE.md`). Drawings achieve highest extraction accuracy when meeting this **Intake Quality Checklist**:
 - Vector PDF with real selectable text (not scanned raster or outlined curves).
 - European First-Angle projection with projection symbol, one part per sheet, stated scale.
@@ -100,7 +100,7 @@ Processed by the existing PDF-to-STEP pipeline (`ARCHITECTURE.md`). Drawings ach
 - Complete title block (part number, material, general tolerance, units, revision).
 - Hidden edges dashed, centerlines dash-dot (EN ISO 128-2).
 
-### Route D — Live 2D Preview inside the Spec Editor (Phase 4 Optional)
+### Route D - Live 2D Preview inside the Spec Editor (Phase 4 Optional)
 An interactive 2D SVG live-preview panel synced with the `PartSpec` form, effectively turning the Spec editor itself into a rapid 2.5D sketching tool without external CAD software.
 
 ---
@@ -110,7 +110,7 @@ An interactive 2D SVG live-preview panel synced with the `PartSpec` form, effect
 ### Critical Engineering Constraint
 While `build123d` includes `TechnicalDrawing`, `ExtensionLine`, and ISO line types, **DO NOT rely on `build123d.TechnicalDrawing` as the complete sheet/dimensioning engine**. Its built-in border is not EN ISO 7200 compliant, and it provides **no collision avoidance for overlapping dimension lines or text labels** on multi-feature CNC parts.
 
-### Primary Engine Design — Semantic `build123d` HLR + Custom ISO SVG Composer
+### Primary Engine Design - Semantic `build123d` HLR + Custom ISO SVG Composer
 Reuse the existing B-Rep projection logic already powering `ortho_check.png`, paired with a deterministic SVG sheet composer:
 
 1. **Exact B-Rep HLR Projections (`build123d`):**
@@ -134,7 +134,7 @@ Reuse the existing B-Rep projection logic already powering `ortho_check.png`, pa
 
 ---
 
-## 5. Schema Extensions (`PartSpec` v1.1 — Backwards Compatible)
+## 5. Schema Extensions (`PartSpec` v1.1 - Backwards Compatible)
 
 Extend `backend/app/schemas/part_spec.py` with optional fields so existing v1.0 payloads continue to validate cleanly:
 
@@ -210,13 +210,13 @@ backend/app/
 
 Execute in this strict order so Phase 1 and Phase 2 immediately provide a working workshop output **and** an objective measurement harness before building Phase 3:
 
-### Phase 1 — EN ISO Drawing Generator (`PartSpec` + B-Rep -> Vector PDF)
+### Phase 1 - EN ISO Drawing Generator (`PartSpec` + B-Rep -> Vector PDF)
 - **Deliverables:** `iso_template.py`, `drawing_engine.py`, schema v1.1 fields, `POST /api/jobs/{job_id}/drawing`, UI `"ISO-tekening"` button saving `drawing.pdf` next to `model.step` for each revision.
 - **Definition of Done:**
   - Compiles `Montageplaat_A12` into a vector `drawing.pdf` with A4/A3 EN ISO 5457 border, EN ISO 7200 title block, EN ISO 5456-2 First-Angle layout & symbol, EN ISO 128-2 line styles, baseline dimensions separated cleanly per view, ISO 2768-mK + ISO 13715 notes, and empty Drawn/Checked fields.
   - Automated tests verify: Top view sits below Front view, Left view sits right of Front view, all dimensions are extractable via `PyMuPDF`, zero text-to-geometry overlaps occur, and re-running the generated PDF through extraction recovers the matching `PartSpec`.
 
-### Phase 2 — Automated Round-Trip Benchmark Suite (Milestone 2)
+### Phase 2 - Automated Round-Trip Benchmark Suite (Milestone 2)
 - **Deliverables:** `roundtrip_bench.py`, `test_roundtrip.py`, benchmark Markdown/JSON reporting under `data/benchmarks/<timestamp>/report.md`.
 - **Execution Flow:**
   1. Procedurally generate $N$ realistic `PartSpec` fixtures spanning stock sizes, outer fillets, rectangular/circular pockets, through/blind/counterbored/threaded holes, slots, and chamfers.
@@ -231,7 +231,7 @@ Execute in this strict order so Phase 1 and Phase 2 immediately provide a workin
   - Support CLI flags to compare prompt versions and **DeepSeek Thinking Mode ON (~150 s) vs. OFF (~6 s)** side by side on accuracy, latency, and API cost.
   - Always include a separate section in the benchmark report for **real workshop customer PDFs** (`backend/tests/fixtures/`) so accuracy is never overfitted to clean synthetic PDFs.
 
-### Phase 3 — Paper Sketch Ingestion + DXF & Direct STEP Fast Paths
+### Phase 3 - Paper Sketch Ingestion + DXF & Direct STEP Fast Paths
 - **Deliverables:** `sketch_template.py`, `sketch_ingestor.py`, `dxf_parser.py`, `step_ingestor.py`, mobile camera capture + `"Download Schetssjabloon (A4)"` button + `MissingDimensionsModal.tsx` in frontend.
 - **Definition of Done:**
   - Tilted test photos of the printed ArUco A4 template rectify cleanly with OpenCV and crop exact view boxes.
@@ -239,13 +239,13 @@ Execute in this strict order so Phase 1 and Phase 2 immediately provide a workin
   - Benchmark DeepSeek Files API `text_recognition` / `rich_layout_recognition` on 5 handwritten test sketches to decide whether to enable it by default.
   - Layered DXF upload (`CONTOUR_T20`, `POCKET_D8`, `HOLE_THRU`) and direct STEP upload both succeed with zero Vision AI calls.
 
-### Phase 4 (Optional) — Live 2D SVG Preview in Spec Editor
+### Phase 4 (Optional) - Live 2D SVG Preview in Spec Editor
 - Render a live reactive 2D Top/Front SVG preview next to the Spec form fields so operators can draft simple 2.5D parts directly inside the web app.
 
 ---
 
 ## 8. Explicit Limits & Safety Boundaries
 
-1. **No Guessing Missing Sketch Dimensions:** A hand sketch is only as complete as the numbers written on it. Missing thicknesses, depths, or hole specs are surfaced in `missing_dimensions` / `ambiguities` — never fabricated.
+1. **No Guessing Missing Sketch Dimensions:** A hand sketch is only as complete as the numbers written on it. Missing thicknesses, depths, or hole specs are surfaced in `missing_dimensions` / `ambiguities` - never fabricated.
 2. **GD&T & Surface Roughness Scope (v1):** EN ISO 1101 geometric tolerances and EN ISO 21920-1 surface finish specs are carried as structured metadata and drawing text notes; they are not modeled as 3D surface deviations.
 3. **Human Sign-Off Required:** Every auto-generated ISO drawing is stamped `DRAFT` until an engineer or machinist verifies the dimensions and signs off ("Getekend / Gecontroleerd") before releasing to production.

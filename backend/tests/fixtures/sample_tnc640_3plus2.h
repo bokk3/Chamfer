@@ -1,12 +1,12 @@
 0 BEGIN PGM PTS_V3_DEMO_OP1 MM
 1 ; ======================================================================
-2 ; *** DRAFT SIMULATOR SKELETON — VERIFIEER IN SIMULATOR VOOR GEBRUIK ***
+2 ; *** DRAFT SIMULATOR SKELETON - VERIFIEER IN SIMULATOR VOOR GEBRUIK ***
 3 ; NOOIT BLIND OP DE MACHINE STARTEN! CONTROLEER OPSPANNING, TOOL LENGTH,
 4 ; PRESET EN KOELING IN HEIDENHAIN SIMULATOR / CAM VOOR BEWERKING.
 5 ; ======================================================================
 6 ; ONDERDEEL  : V3 Demo Plaat 3+2 (REV A)
 7 ; MATERIAAL  : AlMgSi1 (6082-T6)
-8 ; OPSPANNING : OP 1 — bovenzijde, Vlak P30
+8 ; OPSPANNING : OP 1 - bovenzijde, Vlak P30
 9 ; PRESET     : PRESET 1 (bottom_left_top_face)
 10 ; RUWMAAT    : 120.00 x 80.00 x 20.00 MM
 11 ; GEGENEREERD: 2026-11-27 17:47 UTC

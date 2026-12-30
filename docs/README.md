@@ -1,4 +1,4 @@
-# Documentatie — Chamfer (v1.0 – v7.0)
+# Documentatie - Chamfer (v1.0 – v7.0)
 
 Welkom in de documentatie van het lokale, **Docker-first** **Chamfer** CAD/CAM/3D-Print/QC-platform. Deze map bevat praktijkgerichte handleidingen voor alles wat gebouwd is van **v1.0 t/m v7.0**, naast de formele architectuur- en mijlpaalspecificaties in de projectroot en `docs/specs/`.
 
@@ -7,7 +7,7 @@ Welkom in de documentatie van het lokale, **Docker-first** **Chamfer** CAD/CAM/3
 | Gids | Inhoud & versies |
 |---|---|
 | **[Docker & Docker Compose (Start hier)](DOCKER.md)** | Aanbevolen Docker-first installatie (`docker compose up -d --build` / GHCR), optionele FEM/Slicer/FreeCAD toolchains, Fusion-koppeling en Cloudflare Tunnel sidecar. |
-| **[Handleiding in gewone mensentaal](HANDLEIDING_IN_GEWONE_TAAL.md)** | Helder overzicht zonder jargon van alles wat het platform kan — van PDF/foto/STEP/productfamilies tot CNC, tablet-meten en werken vanaf school. |
+| **[Handleiding in gewone mensentaal](HANDLEIDING_IN_GEWONE_TAAL.md)** | Helder overzicht zonder jargon van alles wat het platform kan - van PDF/foto/STEP/productfamilies tot CNC, tablet-meten en werken vanaf school. |
 | **[Architectuurfilosofie (v6.0+ kompas voor agents)](ARCHITECTUUR_FILOSOFIE_V6.md)** | De 8 ontwerpprincipes, 5-lagen beslisboom (laag 0 t/m 4), harde invarianten (*Geometrie ≠ Bemating ≠ Proces*) en taxonomie van werkplaatsfeatures zonder feature-explosie. |
 | **[Veilig werken vanaf school of onderweg (`cad.example.com`)](CLOUDFLARE_REMOTE_ACCESS.md)** | Praktijkgids voor de Cloudflare Worker + Tunnel gateway (`chamfer-gateway`), inloggen met wachtwoord + Proton Authenticator (QR), slaapstand & watchdog en troubleshooting. |
 | **[CNC, 3-Tier CAM & 7-Staps SOP Gids](CNC_CAM_AND_SOP_GUIDE.md)** | v3.0 NC-skeletten (Heidenhain TNC / ISO), v3.5 3-Tier Hybrid CAM Engine, **v5.5 7-Staps CAM SOP Engine** (4 harde CNC-veiligheidsregels), **FreeCAD 1.1.4** setup & **Autodesk Fusion 360 Bridge** (`ChamferCamBridge`). |

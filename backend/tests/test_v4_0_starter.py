@@ -193,7 +193,7 @@ def test_complexity_gatekeeper_prismatic_vs_freeform_wheel():
         arc_circle_count=40,
         spline_bezier_count=190,
         section_view_count=5,
-        extracted_text="FORGED WHEEL 19x8.5J ETRTO PROFILE — 3D MODEL IS MASTER — 5x112 ET35",
+        extracted_text="FORGED WHEEL 19x8.5J ETRTO PROFILE - 3D MODEL IS MASTER - 5x112 ET35",
     )
     rep_wheel = evaluate_pdf_complexity(wheel)
     assert rep_wheel.verdict == ComplexityVerdict.BLOCK_REQUIRES_STEP

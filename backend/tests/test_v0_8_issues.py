@@ -21,6 +21,7 @@ from app.main import create_app
 from app.schemas.part_spec import PartSpec, Stock
 from app.services.deepseek_client import DeepSeekClient, LLMTrace, MockDeepSeekClient
 from app.services.pipeline import CADWorkerCrashError, Pipeline
+from tests.test_api import wait_terminal
 
 
 # --------------------------------------------------------------------------- #
@@ -285,9 +286,7 @@ def test_issue16_cancel_running_job_marks_cancelled_and_stops_task(tmp_path: Pat
         r_ready = client.post("/api/jobs/blank", json={"length_x": 50, "width_y": 40, "thickness_z": 10})
         assert r_ready.status_code in (200, 202)
         ready_id = r_ready.json()["job_id"]
-        for _ in range(80):
-            if client.get(f"/api/jobs/{ready_id}").json()["status"] == "ready":
-                break
+        assert wait_terminal(client, ready_id)["status"] == "ready"
         r_conflict = client.post(f"/api/jobs/{ready_id}/cancel")
         assert r_conflict.status_code == 409
 
@@ -298,13 +297,15 @@ def test_issue16_cancel_running_job_marks_cancelled_and_stops_task(tmp_path: Pat
         async def _spawn_slow():
             job = await store.create_job("slow_extraction.pdf")
             jid = job["id"]
+            started = asyncio.Event()
 
             async def _slow_flow(_trace):
                 await pipeline.emit(jid, "extracting_features", "Bezig met extraheren...", 0.25)
-                await asyncio.sleep(30.0)
+                started.set()
+                await asyncio.Future()
 
             pipeline._spawn(jid, pipeline._guard(jid, _slow_flow))
-            await asyncio.sleep(0.05)
+            await asyncio.wait_for(started.wait(), timeout=10.0)
             return jid
 
         # Run inside the TestClient's active portal so task shares the app event loop

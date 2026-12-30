@@ -136,7 +136,7 @@ export default function QcInspectionPage({ jobId }: { jobId: string }) {
       const updated = await api.patchQcMeasurements(active.id, { measurements, notes: notes || null })
       hydrateSession(updated)
       api.listQcSessions(jobId).then(setSessions).catch(() => undefined)
-      setMsg(`Opgeslagen — eindoordeel: ${updated.overall_status}`)
+      setMsg(`Opgeslagen - eindoordeel: ${updated.overall_status}`)
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
     } finally {
@@ -412,7 +412,7 @@ export default function QcInspectionPage({ jobId }: { jobId: string }) {
 
             <section className="panel flex flex-wrap items-end gap-3 p-4">
               <div className="w-full text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Closed-loop terugkoppeling (v6.5) — Werkelijke machinetijd loggen
+                Closed-loop terugkoppeling (v6.5) - Werkelijke machinetijd loggen
               </div>
               <label className="w-36">
                 <span className="field-label">Geschat (min)</span>

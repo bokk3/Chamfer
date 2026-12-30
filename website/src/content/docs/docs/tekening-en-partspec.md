@@ -5,7 +5,7 @@ description: Hoe Chamfer een tekening leest, wat een PartSpec is en hoe je maten
 
 Alles wat Chamfer over een onderdeel weet, staat in de **PartSpec**: een getypeerde beschrijving met ruwdeel,
 nulpunt, materiaal en features (contouren, kamers, eilanden, trappen, gaten, schroefdraad, afschuiningen) met hun
-toleranties. Uit de PartSpec bouwt een deterministische compiler het 3D-model — er zit geen AI tussen een maat en
+toleranties. Uit de PartSpec bouwt een deterministische compiler het 3D-model - er zit geen AI tussen een maat en
 het model.
 
 ## Intake-routes
@@ -35,7 +35,7 @@ Bij een CAD-PDF zijn de lijnen in het bestand exact. Chamfer gebruikt ze als bro
 
 De werkplek toont tekening en 3D-model naast elkaar. In de **feature-editor**:
 
-- waarden met lage zekerheid zijn **amber** gemarkeerd — kijk die eerst na;
+- waarden met lage zekerheid zijn **amber** gemarkeerd - kijk die eerst na;
 - pas een getal aan en klik **Herbereken STEP**: het model is binnen ongeveer een seconde opnieuw gebouwd, zonder AI;
 - **Opnieuw extraheren** laat het model de tekening opnieuw lezen (handig na het toevoegen van een tweede pagina);
 - **Vrijgeven** zet de versie vast; daarna verdwijnt het *DRAFT*-watermerk van de werktekening.

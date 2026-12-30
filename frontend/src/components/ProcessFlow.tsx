@@ -157,7 +157,7 @@ export default function ProcessFlow({ job, events, onNavigate, collapsed = false
       return { key: p.key, label: p.label, icon: p.icon, state, sub, started, ended: state === 'done' ? next : undefined, tab: p.tab }
     })
 
-    // CAM (FreeCAD / Fusion / NC-skelet — vendor-neutral)
+    // CAM (FreeCAD / Fusion / NC-skelet - vendor-neutral)
     const camStarted = iso(task?.started_at ?? task?.created_at)
     let camState: NodeState = 'pending'
     let camSub = st === 'ready' ? 'klik: FreeCAD / CAM / NC' : 'na de STEP'

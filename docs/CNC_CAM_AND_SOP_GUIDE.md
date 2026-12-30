@@ -16,7 +16,7 @@ De backend bepaalt via `GET /api/jobs/{job_id}/cam/recommend` automatisch de bes
 
 ---
 
-## 2. v3.0 — Deterministische NC-Skeletten & Machineprofielen
+## 2. v3.0 - Deterministische NC-Skeletten & Machineprofielen
 
 De NC-generator (`backend/app/services/nc_generator.py`) vertaalt een `PartSpec` samen met `data/config/tools.json` en `data/config/machines.json` deterministisch (zonder AI) naar shopfloor-leesbare NC-code:
 
@@ -28,7 +28,7 @@ De NC-generator (`backend/app/services/nc_generator.py`) vertaalt een `PartSpec`
 - **ISO / Fanuc / Haas / Siemens G-code (`.nc`):**
   - `G21 G17 G40 G49 G80 G90`, `G54`, `T<n> M6`, `S<rpm> M3`, `M8`
   - Boor-/tapcycli (`G81`, `G83`, `G84`), `M9`, `M5`, `M30`.
-- **Verplichte veiligheidsheader (`safety_header.py`):** Elk gegenereerd NC-bestand opent met een waarschuwingsblok (`PROGRAMMA NIET GEVOLGD IN SIMULATIE — CONTROLEER NULPUNT, OPSPANNING EN GEREEDSCHAPSLENGTE VOOR VRIJGAVE`) inclusief job-ID, revisie, machineprofiel en timestamp.
+- **Verplichte veiligheidsheader (`safety_header.py`):** Elk gegenereerd NC-bestand opent met een waarschuwingsblok (`PROGRAMMA NIET GEVOLGD IN SIMULATIE - CONTROLEER NULPUNT, OPSPANNING EN GEREEDSCHAPSLENGTE VOOR VRIJGAVE`) inclusief job-ID, revisie, machineprofiel en timestamp.
 
 ### Machineprofielen beheren (`/settings/machines`)
 - Machineprofielen staan in `data/config/machines.json` en zijn direct in de web-UI te bekijken, aan te maken, te bewerken en te verwijderen onder **Instellingen → Machineprofielen** (`/settings/machines`).
@@ -37,14 +37,14 @@ De NC-generator (`backend/app/services/nc_generator.py`) vertaalt een `PartSpec`
 
 ---
 
-## 3. v5.5 — Gestandaardiseerde 7-Staps CAM SOP Engine
+## 3. v5.5 - Gestandaardiseerde 7-Staps CAM SOP Engine
 
 Met **v5.5** wordt elke freesopdracht volgens een vaste, herhaalbare werkplaatsstandaard (Standard Operating Procedure) opgebouwd in plaats van losse losstaande operaties.
 
 ### De vaste 7-staps bewerkingsvolgorde
 De SOP-definities staan in `data/cam_sops/` en kunnen per materiaal worden aangepast (`GET /api/cam/sops`, `PUT /api/cam/sops/{sop_id}`):
-- `data/cam_sops/standard_milling_alu.json` (`standard_milling_alu_v1` — Aluminium 6082 / 7075)
-- `data/cam_sops/standard_milling_steel.json` (`standard_milling_steel_v1` — Staal S235 / S355 / C45 / 42CrMo4)
+- `data/cam_sops/standard_milling_alu.json` (`standard_milling_alu_v1` - Aluminium 6082 / 7075)
+- `data/cam_sops/standard_milling_steel.json` (`standard_milling_steel_v1` - Staal S235 / S355 / C45 / 42CrMo4)
 
 | Stap | Operatie (`operation_type`) | Doel in de werkplaats |
 |---|---|---|
@@ -52,7 +52,7 @@ De SOP-definities staan in `data/cam_sops/` en kunnen per materiaal worden aange
 | **2** | `rough_adaptive` | Ruwen van contour en kamers met radiale/axiale snedediepte en **overmaat** (`stock_to_leave`) |
 | **3** | `finish_contour` | Nafrezen van wanden en bodems op nominale eindmaat met aparte finish-voeding |
 | **4** | `spot_drill` | Centerboren / aanzetten van alle boor- en tapgaten (voorkomt weglopen van boren) |
-| **5** | `peck_drill` | Boren met spaanbreken (`peck_depth_mm`) — gebruikt exacte kernboor voor tapgaten |
+| **5** | `peck_drill` | Boren met spaanbreken (`peck_depth_mm`) - gebruikt exacte kernboor voor tapgaten |
 | **6** | `rigid_tap` | Synchroon tappen (`CYCL DEF 207` op Heidenhain, `M29` + `G84` op ISO) |
 | **7** | `chamfer_deburr` | Afbramen / schuine kant frezen van bovenranden en gaten |
 

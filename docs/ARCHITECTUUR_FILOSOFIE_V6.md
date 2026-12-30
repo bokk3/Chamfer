@@ -1,4 +1,4 @@
-# Architectuurfilosofie — Van 2D-Tekening naar de Volledige Werktuigbouwkundige Werkelijkheid
+# Architectuurfilosofie - Van 2D-Tekening naar de Volledige Werktuigbouwkundige Werkelijkheid
 
 > **Doel van dit document:** Een richtinggevend kompas voor alle toekomstige ontwikkelaars en AI-agents die aan **Chamfer** (voorheen PDF → STEP, v6.0+) werken.
 > Lees dit document vóórdat je een nieuw feature-type, een schema-uitbreiding, een CAM-operatie of een UI-formulier toevoegt.
@@ -30,13 +30,13 @@ Dat loopt binnen 3 releases vast:
 4. **De operator raakt verdwaald** in onlogische formulieren die zijn gebouwd rond de interne wiskunde van de CAD-kernel in plaats van rond hoe een tekening bemaat is.
 
 ### Ons leidende principe
-> **Houd de wiskundige kern klein, canoniek en waterdicht — en bouw rijke, menselijke taal aan de randen (invoer, normen, bewerkingsintentie en DFM).**
+> **Houd de wiskundige kern klein, canoniek en waterdicht - en bouw rijke, menselijke taal aan de randen (invoer, normen, bewerkingsintentie en DFM).**
 
 ---
 
 ## 2. De Zeven Grondbeginselen
 
-### Beginsel 1 — Scheid *Geometrie*, *Bematingstaal* en *Fabricage-intentie*
+### Beginsel 1 - Scheid *Geometrie*, *Bematingstaal* en *Fabricage-intentie*
 Dit is het belangrijkste architecturale inzicht van het hele platform:
 
 | Dimensie | Vraag die het beantwoordt | Waar hoort het thuis? | Voorbeeld |
@@ -49,7 +49,7 @@ Dit is het belangrijkste architecturale inzicht van het hele platform:
 
 ---
 
-### Beginsel 2 — De 5-Lagen Beslisboom, Laag 0 t/m 4 (Waar hoort iets nieuws thuis?)
+### Beginsel 2 - De 5-Lagen Beslisboom, Laag 0 t/m 4 (Waar hoort iets nieuws thuis?)
 Elke nieuwe werktuigbouwkundige behoefte valt in precies **één van vijf lagen (Laag 0 t/m 4)**. Kies altijd de laagste, eenvoudigste laag die de werkelijkheid eerlijk afdekt:
 
 ```text
@@ -74,7 +74,7 @@ Elke nieuwe werktuigbouwkundige behoefte valt in precies **één van vijf lagen 
 
 ---
 
-### Beginsel 3 — *Bewerking ≠ Geometrie* (Het Vlakslijpen-inzicht)
+### Beginsel 3 - *Bewerking ≠ Geometrie* (Het Vlakslijpen-inzicht)
 Een gevlakt en geslepen blok staal ziet er in 3D precies hetzelfde uit als een grof gefreesd blok. Toch verandert de eis **"vlakslijpen `Ra 0.2`, parallel `0.005`"** de hele werkplaatsketen:
 
 1. **In STEP / 3D-viewer (XCAF):** Het vlak krijgt een eigen proceskleur (herkenbaar voor programmeur én operator).
@@ -101,7 +101,7 @@ nabewerken (slijpen / EDM / hardfrezen)`. Het opspanplan, de SOP en de calculati
 
 ---
 
-### Beginsel 4 — Eén Generieke `ProfileGroove` Verslaat Tien Losse Groef-Types
+### Beginsel 4 - Eén Generieke `ProfileGroove` Verslaat Tien Losse Groef-Types
 Kijk naar de lijst met groeven uit de werkplaats:
 - T-gleuf (`DIN 650`)
 - Zwaluwstaartgleuf (45° / 60°)
@@ -129,7 +129,7 @@ Door dit als **één enkele generieke `profile_groove`-primitief** te implemente
 
 ---
 
-### Beginsel 5 — De Operator Denkt in Tekeningen & Normen, Niet in Sinus en Cosinus
+### Beginsel 5 - De Operator Denkt in Tekeningen & Normen, Niet in Sinus en Cosinus
 De echte praktijktest uit `Oefening 12` (de 60°-sleuf) leerde ons een gouden UX-les:
 - De tekening gaf: *middelpunt `(20, 60)`, hoek `60°`, breedte `16`, totaallengte `35`*.
 - De oude Spec Editor toonde alleen: `start_x, start_y, end_x, end_y`.
@@ -145,7 +145,7 @@ De echte praktijktest uit `Oefening 12` (de 60°-sleuf) leerde ons een gouden UX
 
 ---
 
-### Beginsel 6 — Eerlijke Maakbaarheid (DFM als Vakman, Niet als Foutmelding)
+### Beginsel 6 - Eerlijke Maakbaarheid (DFM als Vakman, Niet als Foutmelding)
 Een geavanceerd CNC-platform zegt bij een lastige vorm niet domweg *"ONGELDIG"*, maar herkent **welk productieproces** nodig is:
 
 | Geometrisch signaal | Vakman-advies in DFM & Calculatie |
@@ -158,8 +158,8 @@ Een geavanceerd CNC-platform zegt bij een lastige vorm niet domweg *"ONGELDIG"*,
 
 ---
 
-### Beginsel 7 — AI Interpreteert; Deterministische Wiskunde Bouwt en Bewaakt Veiligheid
-AI (Vision LLM) is onmisbaar om rommelige klant-PDF's, scans en screenshots te lezen — maar **AI is nooit de eindautoriteit** voor geometrie, CNC-code of veiligheid:
+### Beginsel 7 - AI Interpreteert; Deterministische Wiskunde Bouwt en Bewaakt Veiligheid
+AI (Vision LLM) is onmisbaar om rommelige klant-PDF's, scans en screenshots te lezen - maar **AI is nooit de eindautoriteit** voor geometrie, CNC-code of veiligheid:
 
 1. **AI mag lezen, voorstellen en twijfels uitspreken** (`confidence`, `ambiguities`, maatlijnen traceren zoals *eindigt de maatlijn op het hartkruisje of op de buitenste boog?*).
 2. **Deterministische code bouwt de geometrie** (`build123d` / OCCT, exacte B-Rep, binnen ~1 seconde herhaalbaar via `PATCH /spec` zonder AI).
@@ -175,7 +175,7 @@ AI (Vision LLM) is onmisbaar om rommelige klant-PDF's, scans en screenshots te l
 
 ---
 
-### Beginsel 8 — De Interface Toont Wat Deze Job Nodig Heeft (Feature-explosie in de UI)
+### Beginsel 8 - De Interface Toont Wat Deze Job Nodig Heeft (Feature-explosie in de UI)
 Feature-explosie dreigt niet alleen in het schema maar ook op het scherm: een jobpagina met twintig panelen onder elkaar is
 even onbruikbaar als een schema met veertig types. Regels:
 - De jobpagina volgt de **werkvolgorde** (1 Tekening & 3D · 2 PartSpec · 3 CAM & NC · 4 QC & offerte), elk tabblad past op één scherm.
@@ -204,7 +204,7 @@ even onbruikbaar als een schema met veertig types. Regels:
 | T-gleuf (`DIN 650`), Zwaluwstaart, O-ring, Seegerring (`DIN 471/472`), Smeergroef, Vrijsteek (`DIN 509`/`76`) | **Laag 2 (`profile_groove`)** | Nog niet als 2.5D-primitief | Eén generieke `sweep`-primitief + normpresets + DFM undercut-check |
 | Vlakslijpen, rondslijpen, honen, harden, anodiseren, graveren | **Laag 0 (PMI / Procesattributen)** | Basis (`Ra`/GD&T + XCAF) | Expliciete `process_finish` per vlak → automatische CAM-overmaat + Calculatie v2 + QC |
 | Draadvonken (EDM) / brootsen (scherpe binnenhoeken `R0`) | Laag 0 + DFM-procesherkenning | Basis (`R_min` waarschuwing) | Proces-classificatie *"EDM / brootsen vereist"* + calculatieregel |
-| Flensnaaf, Monoblock Wiel, Open Waaier | **Laag 3 (Productfamilies)** | **Volledig (`/families`)** | — |
+| Flensnaaf, Monoblock Wiel, Open Waaier | **Laag 3 (Productfamilies)** | **Volledig (`/families`)** | - |
 | Evolvente tandwielen & `DIN 5480` splines | **Laag 3 (Productfamilies)** | Nog niet | Nieuwe deterministische familie (`involute_gear` / `din_spline`, Zero-AI-CAD) |
 | Matrijsvormen, caviteiten, organische 3D, complexe snijkanten | **Laag 4 (STEP+PDF Dual-Input)** | **Volledig (v4.0 + v4.8)** | Face Binder koppelen aan Laag 0 procesattributen (bv. polijsten/slijpen/EDM per vlak) |
 
@@ -227,15 +227,15 @@ Beantwoord deze **6 vragen** voordat je een enkele regel code schrijft:
 
 Laag 0 komt eerst: de face-binding is de fundering waarop slijpovermaat, per-feature randen en QC-meetpunten rusten.
 
-1. **v6.0a — Laag-0 PMI / procesattributen + robuuste randen + bematingstaal:**
+1. **v6.0a - Laag-0 PMI / procesattributen + robuuste randen + bematingstaal:**
    `vlakslijpen` / `harden` (2-staps routing) / `EDM` / `graveren` met het face-binding contract (Beginsel 3) → slijpovermaat in
    de 7-staps SOP, procesregel in Calculatie v2, meeteis in QC. Per-feature chamfers / fillets als best-effort nabewerking
    (Beginsel 7.4). `ui_dimension_mode` behouden in editor en ISO-tekening (Beginsel 5).
-2. **v6.0b — Generieke `ProfileGroove`:** `revolve` / `sweep`-routing met proud top extension en `is_frenet=False`,
+2. **v6.0b - Generieke `ProfileGroove`:** `revolve` / `sweep`-routing met proud top extension en `is_frenet=False`,
    presets `DIN 650` T-gleuf, `DIN 6885` spiebaan, O-ring / Seegerring, smeergroef; DFM in-/uitloopcheck voor ondersnijdingen.
-3. **v6.0c — Productfamilie `involute_gear_spline`:** exacte B-spline evolvente (geen cirkelboog-benadering), naaf / boring +
+3. **v6.0c - Productfamilie `involute_gear_spline`:** exacte B-spline evolvente (geen cirkelboog-benadering), naaf / boring +
    spiebaan, verplichte `DIN 5480` meetrolmaat (`M_dk` / `M_di`) en tandwijdte `W_k` in de v3.0 QC.
-4. **v6.5 (later spoor) — Closed-loop shopfloor-optimalisatie:** werkelijke QC-metingen en machinetijden terugkoppelen naar
+4. **v6.5 (later spoor) - Closed-loop shopfloor-optimalisatie:** werkelijke QC-metingen en machinetijden terugkoppelen naar
    de SOP-recepten en Calculatie v2.
 
 ## 6. Harde Invarianten (Nooit Breken)

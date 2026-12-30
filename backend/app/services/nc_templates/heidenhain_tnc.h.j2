@@ -1,12 +1,12 @@
 BEGIN PGM {{ pgm_name }} MM
 ; ======================================================================
-; *** DRAFT SIMULATOR SKELETON — VERIFIEER IN SIMULATOR VOOR GEBRUIK ***
+; *** DRAFT SIMULATOR SKELETON - VERIFIEER IN SIMULATOR VOOR GEBRUIK ***
 ; NOOIT BLIND OP DE MACHINE STARTEN! CONTROLEER OPSPANNING, TOOL LENGTH,
 ; PRESET EN KOELING IN HEIDENHAIN SIMULATOR / CAM VOOR BEWERKING.
 ; ======================================================================
 ; ONDERDEEL  : {{ part_name }} (REV {{ revision }})
 ; MATERIAAL  : {{ material }}
-; OPSPANNING : OP {{ setup_index }} — {{ setup_label }}
+; OPSPANNING : OP {{ setup_index }} - {{ setup_label }}
 ; PRESET     : PRESET {{ preset_number }} ({{ datum_origin }})
 ; RUWMAAT    : {{ "%.2f"|format(stock.length_x) }} x {{ "%.2f"|format(stock.width_y) }} x {{ "%.2f"|format(stock.thickness_z) }} MM
 ; GEGENEREERD: {{ generated_at }}
@@ -33,10 +33,10 @@ PLANE RESET STAY
 ; {{ op.comment }}
 {% endif %}
 {% if op.is_placeholder_tool %}
-; WAARSCHUWING: PLACEHOLDER TOOL T{{ op.tool_number }} — CONTROLEER GEREEDSCHAPSTABEL
+; WAARSCHUWING: PLACEHOLDER TOOL T{{ op.tool_number }} - CONTROLEER GEREEDSCHAPSTABEL
 {% endif %}
 {% if op.skipped_complex_3d %}
-; TODO IN CAM: {{ op.feature_id }} — VRIJE VORM VEREIST CAM-TOOLPATH
+; TODO IN CAM: {{ op.feature_id }} - VRIJE VORM VEREIST CAM-TOOLPATH
 {% else %}
 {% if op.tilted_plane %}
 L Z+Q2 R0 FMAX
@@ -210,7 +210,7 @@ FN 0: Q1 ={{ "%+.3f"|format(setup_clearance) }} ; VEILIGHEIDSAFSTAND
 FN 0: Q2 ={{ "%+.3f"|format(rapid_z) }} ; TERUGTREKHOOGTE Z
 FN 0: Q3 ={{ "%+.3f"|format(rough_allowance) }} ; VOORFREESTOEGIFT WAND/BODEM
 {% else %}
-; TODO IN CAM: {{ op.feature_id }} — NIET-ONDERSTEUND TYPE ({{ op.kind }})
+; TODO IN CAM: {{ op.feature_id }} - NIET-ONDERSTEUND TYPE ({{ op.kind }})
 {% endif %}
 L Z+Q2 R0 FMAX {{ coolant_off }}
 {% if op.tilted_plane %}

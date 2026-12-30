@@ -141,7 +141,7 @@ function FeatureDrawer({ pick, data, onClose }: { pick: Pick; data: Shopfloor; o
       )}
       {f?.issues.map((iss, i) => (
         <p key={i} className={`mt-2 rounded px-2 py-1 text-xs ${iss.status === 'warning' ? 'bg-amber-500/10 text-amber-200' : 'bg-sky-500/10 text-sky-200'}`}>
-          {iss.message}{iss.suggested_fix && <> — {iss.suggested_fix}</>}
+          {iss.message}{iss.suggested_fix && <> - {iss.suggested_fix}</>}
         </p>
       ))}
       <p className="mt-2 font-mono text-xs text-slate-500">

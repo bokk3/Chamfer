@@ -1,4 +1,4 @@
-\# SPEC v5.5 — Standardized 7-Staps CAM SOP Engine (FreeCAD 1.1 & Fusion 360\)
+\# SPEC v5.5 - Standardized 7-Staps CAM SOP Engine (FreeCAD 1.1 & Fusion 360\)
 
 \> \*\*Versie:\*\* 5.5.0    
 \> \*\*Bouwt voort op:\*\* \`SPEC\_V3\_0\_CNC\_BRIDGE\_QC\_ERP.md\` (v3.0), \`SPEC\_V3\_5\_HYBRID\_CAM\_ENGINE.md\` (v3.5), \`SPEC\_V4\_8\_5AX\_MULTI\_SETUP\_HANDOFF.md\` (v4.8), \`SPEC\_V5\_0\_PARAMETRIC\_FAMILIES\_FEM.md\` (v5.0)    
@@ -115,18 +115,18 @@ pdf-to-step/
 
 \#\# 3\. De 4 Harde CNC-Veiligheidsregels in \`sop\_compiler.py\`
 
-1\. \*\*Klemhoogte-bescherming (Stap 2 & 3 — Omtrek):\*\*  
+1\. \*\*Klemhoogte-bescherming (Stap 2 & 3 - Omtrek):\*\*
    \* Berekent \`safe\_perimeter\_depth \= part\_thickness \- clamp\_bite\_mm \- clamp\_safety\_margin\_mm\`.  
-   \* Indien \`safe\_perimeter\_depth \<= 0.5 mm\`, worden stap 2 en 3 op Op 1 automatisch overgeslagen met \`WARNING\` (\*"Onderdeel is te dun voor omtrekfrezen in klem — verplaats naar Op 2 / opspanplaat"\*).  
+   \* Indien \`safe\_perimeter\_depth \<= 0.5 mm\`, worden stap 2 en 3 op Op 1 automatisch overgeslagen met \`WARNING\` (\*"Onderdeel is te dun voor omtrekfrezen in klem - verplaats naar Op 2 / opspanplaat"\*).
    \* In Op 1 blijft dus altijd een veilig restvoetje zitten zodat de omtrekfrees nooit in de stalen machineklem slaat.  
-2\. \*\*Hoekradius vs. Nafreesdiameter (Stap 5 — Kamers):\*\*  
+2\. \*\*Hoekradius vs. Nafreesdiameter (Stap 5 - Kamers):\*\*
    \* Voor elke kamer met \`corner\_radius \= R\` zoekt de compiler voor stap 5B (0,0 mm naloop) een vingerfrees met \$D \\le 1{,}6 \\cdot R\$ (bijv. max Ø8 mm voor een R5-hoek).  
    \* Bestaat die frees niet in \`tools.json\`, dan valt hij terug op de kleinst passende frees met \$D \< 2 \\cdot R\$, verlaagt de voeding met een extra factor \`0.75\` en voegt een expliciete \`WARNING\` toe.  
-3\. \*\*Gatenketen & FreeCAD Rigid Tapping (Stap 6 — Boren/Ruimen/Tappen):\*\*  
+3\. \*\*Gatenketen & FreeCAD Rigid Tapping (Stap 6 - Boren/Ruimen/Tappen):\*\*
    \* Alle gaten op het actieve vlak worden eerst \*\*gegroepeerd\*\* zodat 1 NC-centerboor alle gaten in één cyclus centreert vóór gereedschapswissel.  
    \* Voor getapte gaten berekent de compiler exact de ISO kerngatdiameter (\`M6 → Ø5.0\`, \`M8 → Ø6.8\`, \`M10 → Ø8.5\`, \`M12 → Ø10.2\`) en voor \`H7\`-gaten de voorboordiameter (\`D \- 0.2 mm\`) \+ ruimer (\`D\`).  
    \* Voor Tier 2 (FreeCAD) genereert \`freecad\_sop\_translator.py\` kant-en-klare \`Path.Op.Custom\` tap-blokken (\`CYCL DEF 207\` voor Heidenhain of \`M29 \+ G84\` voor ISO) zodat star tappen foutloos mee-post-processt.  
-4\. \*\*Chamfer Puntvrijloop & Wandbotsing (Stap 7 — Alles Chamferen):\*\*  
+4\. \*\*Chamfer Puntvrijloop & Wandbotsing (Stap 7 - Alles Chamferen):\*\*
    \* Dwingt \`tip\_offset\_mm \>= 1.2 mm\` af (standaard \`1.5 mm\`), zodat de 90° afschuinfrees altijd snijdt op een effectieve diameter van minimaal \`2 × tip\_offset\_mm ≈ Ø3.0 mm\` (geen bramen door \$V\_c \= 0\$ op de punt).  
    \* Controleert voor elke te chamferen rand (omtrek, contour, kamer, gat) de berekende radiale frees-envelop \`effective\_cut\_radius \= chamfer\_width \+ tip\_offset \+ wall\_clearance\` tegen nabije hogere wanden/eilanden, en markeert krappe zones als \`skipped\_due\_to\_wall\_clearance\` in de warning-lijst.
 
@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS cam\_sop\_runs (
 \| Method \| Endpoint \| Beschrijving \|  
 \|---\|---\|---\|  
 \| \`GET\` \| \`/api/cam/sops\` \| Lijst alle beschikbare 7-staps SOP-recepten in \`data/cam\_sops/\`. \|  
-\| \`POST\` \| \`/api/jobs/{job\_id}/cam/sop/preview\` \| Compileert \`SOPExecutionPlan\` (\<20 ms) zonder FreeCAD/Fusion te starten — retourneert exact alle 7 stappen, gekozen gereedschappen, snijparameters, veilige klem-Z en warnings. \|  
+\| \`POST\` \| \`/api/jobs/{job\_id}/cam/sop/preview\` \| Compileert \`SOPExecutionPlan\` (\<20 ms) zonder FreeCAD/Fusion te starten - retourneert exact alle 7 stappen, gekozen gereedschappen, snijparameters, veilige klem-Z en warnings. \|
 \| \`POST\` \| \`/api/jobs/{job\_id}/cam/sop/run\` \| Compileert \+ vertaalt \`SOPExecutionPlan\` en stuurt direct naar \*\*Tier 2 (\`freecad\_headless\`)\*\* of \*\*Tier 3 (\`fusion\_bridge\`)\*\*, inclusief optionele per-stap aan/uit vinkjes of \`clamp\_bite\_mm\` override. \|  
 \| \`GET\` \| \`/api/jobs/{job\_id}/cam/sop/runs\` \| Lijst van eerder uitgevoerde 7-staps SOP runs voor deze job met links naar \`.FCStd\`, \`.f3d\` en \`.h\`/\`.nc\`. \|
 
@@ -188,19 +188,19 @@ CREATE TABLE IF NOT EXISTS cam\_sop\_runs (
 
 \#\# 6\. Parallelle Taakverdeling voor Coding Agents (Agents 41 t/m 44\)
 
-\#\#\# Agent 41 — SOP REST API & DB-Migratie (\`api/cam\_sop.py\`)  
+\#\#\# Agent 41 - SOP REST API & DB-Migratie (\`api/cam\_sop.py\`)
 \- \*\*Scope:\*\* \`api/cam\_sop.py\`, \`db.py\` migratie (\`cam\_sop\_runs\`), koppeling met \`tier2\_freecad\_adapter.py\` en \`tier3\_fusion\_adapter.py\`, \`tests/test\_sop\_api.py\`.  
 \- \*\*Definition of Done:\*\* \`/preview\` retourneert binnen 50 ms een volledig \`SOPExecutionPlan\` voor elk \`PartSpec\`-onderdeel; \`/run\` zet het vertaalde SOP-manifest foutloos door naar Tier 2 of Tier 3 en logt het resultaat in \`cam\_sop\_runs\`.
 
-\#\#\# Agent 42 — FreeCAD 1.1 7-Staps SOP Executor (\`freecad\_cam\_worker.py\`)  
+\#\#\# Agent 42 - FreeCAD 1.1 7-Staps SOP Executor (\`freecad\_cam\_worker.py\`)
 \- \*\*Scope:\*\* Uitbreiding \`backend/app/services/cam/workers/freecad\_cam\_worker.py\`, \`tests/test\_sop\_freecad\_worker.py\`.  
 \- \*\*Definition of Done:\*\* Verwerkt \`mode \== "sop\_7step"\` in de exacte volgorde 1 t/m 7 met aparte ruw-/na-\`ToolController\` snelheden, \`MillFace\` Line/Climb, \`Profile\` \+0.2/0.0, \`Adaptive\` \+ \`PocketShape\`, \`Drilling\` \+ \`Path.Op.Custom\` tap-blokken, en \`Deburr\` met tip-offset; slaat een overzichtelijk gelabelde \`.FCStd\` \+ NC met safety header op.
 
-\#\#\# Agent 43 — Fusion 360 7-Staps SOP Executor (\`cam\_executor.py\`)  
+\#\#\# Agent 43 - Fusion 360 7-Staps SOP Executor (\`cam\_executor.py\`)
 \- \*\*Scope:\*\* Uitbreiding \`fusion\_addin/PdfToStepCamBridge/cam\_executor.py\` met \`execute\_sop\_operations(...)\` op de main thread.  
 \- \*\*Definition of Done:\*\* Bouwt in Fusion de 7 netjes benoemde operaties (\`01\_Vlakken\_Z1\_Z0\` t/m \`07\_Chamfer\_All\`) op basis van \`fusion\_sop\_operations\`, genereert toolpaths, post-processt naar \`.h\`/\`.nc\` en uploadt zowel \`.f3d\` als NC terug zonder ooit een UI-dialoog te blokkeren.
 
-\#\#\# Agent 44 — Frontend 7-Staps CAM SOP Studio (\`CamSopPanel.tsx\`)  
+\#\#\# Agent 44 - Frontend 7-Staps CAM SOP Studio (\`CamSopPanel.tsx\`)
 \- \*\*Scope:\*\* \`frontend/src/components/CamSopPanel.tsx\`, integratie als tabblad binnen \`CamOrchestratorPanel.tsx\`.  
 \- \*\*Definition of Done:\*\* Toont de 7 stappen visueel in vaste volgorde met aan/uit-schakelaars, materiaalspecifieke receptkeuze (Alu / Staal), instelbare \`clamp\_bite\_mm\`, live tool- & voedingsoverzicht (zichtbaar verschil tussen ruw- en nafreesvoeding), duidelijke klem-/hoekradius-/chamfer-warnings en twee grote knoppen: \*\*"Genereer in FreeCAD (Headless)"\*\* en \*\*"Genereer in Fusion (.f3d)"\*\*; \`npm run build\` slaagt met nul fouten.
 

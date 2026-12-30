@@ -18,25 +18,24 @@ The app runs on **http://127.0.0.1:8620** with live backend reload and persisten
 - **Backend (Python 3.12 + `uv`):**
   ```bash
   cd backend
-  uv venv .venv
-  # Install dependencies from pyproject.toml + [dev], then:
-  .venv/bin/pytest -q
+  uv sync --locked --extra dev --no-install-project
+  uv run --locked --extra dev --no-install-project pytest -q
   ```
-- **Frontend (Node 22):**
+- **Frontend (Node 22.24 or newer in the Node 22 series):**
   ```bash
   cd frontend
   npm ci
   npm run typecheck && npm run build
   ```
-  > **Important:** Never run `npm run build` concurrently with `pytest` — Vite empties `frontend/dist/` during a build, which breaks FastAPI SPA tests. Always run `pytest` first, then `npm run build`.
+  > **Important:** Never run `npm run build` concurrently with `pytest` - Vite empties `frontend/dist/` during a build, which breaks FastAPI SPA tests. Always run `pytest` first, then `npm run build`.
 
 ---
 
 ## 2. Architecture Compass
 
 Before adding a new CAD feature, CAM operation, or UI panel, read:
-1. [ARCHITECTURE.md](ARCHITECTURE.md) — Core B-Rep, schema-first, and security contracts.
-2. [docs/ARCHITECTUUR_FILOSOFIE_V6.md](docs/ARCHITECTUUR_FILOSOFIE_V6.md) — The 8 design principles and 5-Layer decision tree (Layer 0 PMI → Layer 1 primitives → Layer 2 `ProfileGroove` → Layer 3 product families → Layer 4 Dual-Input).
+1. [ARCHITECTURE.md](ARCHITECTURE.md) - Core B-Rep, schema-first, and security contracts.
+2. [docs/ARCHITECTUUR_FILOSOFIE_V6.md](docs/ARCHITECTUUR_FILOSOFIE_V6.md) - The 8 design principles and 5-Layer decision tree (Layer 0 PMI → Layer 1 primitives → Layer 2 `ProfileGroove` → Layer 3 product families → Layer 4 Dual-Input).
 
 ### Non-Negotiable Rules
 - **No mesh-to-STEP shortcuts:** All subtractive CAD output must be native `build123d` / OCCT B-Rep.
@@ -53,13 +52,11 @@ Chamfer follows **Semantic Versioning 2.0.0** and is currently in pre-1.0 (`0.MI
 - **`MINOR` (`0.x.0`):** new features, templates, CAM/3D-print capabilities, or schema additions.
 - **`MAJOR` (`1.0.0`):** reserved for the first frozen production API & schema milestone.
 
-The single source of truth is the root `VERSION` file. Use the bump helper so all manifests stay in sync:
+Use Conventional Commits for merge titles so GitVersion can read the changes on `main`. While Chamfer is pre-1.0, `feat:` and breaking commits increment the minor version. Fixes and maintenance commits increment the patch version. The version rule for 1.0 is a separate project decision.
 
-```powershell
-.\scripts\bump-version.ps1 patch    # or: minor | major | 0.7.1
-```
+From the **Release Chamfer** workflow, select `main` and leave **publish** off to run the checks and preview the next version and notes. To publish, the owner runs the workflow again with **publish** on. Green checks are required for that run's commit. The workflow uploads the image by digest, scans and smoke-tests it, then signs and attests that digest. Only then does it publish the version and `latest` tags and create the Git tag and GitHub Release. The release includes the image digest. The repository's `VERSION` file is the fallback for local builds. Released images report the GitVersion result.
 
-Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/workflows/release.yml`) and versioned Docker images on **GHCR** (`ghcr.io/bokk3/chamfer:0.7.0`, `:0.7`, `:latest`).
+For deployments, use the digest from the completed GitHub Release. If promotion or release creation fails after the image passes its checks, the owner can rerun the failed jobs in the same workflow run. A promotion retry reuses the verified digest while the checked commit is still the tip of `main`. It preserves any exact version tag that already points to that digest. If a security check fails, the candidate digest remains untagged. Fix the issue and rerun before releasing.
 
 ---
 
@@ -68,4 +65,13 @@ Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/wo
 1. Create a topic branch from `main` (`feat/<topic>` or `fix/<topic>`).
 2. Add focused unit/integration tests under `backend/tests/`.
 3. Verify `pytest`, `frontend` build, and (if docs changed) `website` build.
-4. Open a PR using the repository PR template — GitHub Actions CI will run backend, frontend, website, and Docker smoke tests automatically.
+4. Run `bash scripts/check-no-em-dashes.sh` from the repository root. See [AGENTS.md](AGENTS.md) for the punctuation rule.
+5. Open a PR using the repository PR template. GitHub Actions checks the backend, frontend, website, Cloudflare gateway, and Docker image.
+
+## 5. Dependency Updates
+
+Commit dependency manifests and lockfiles together. For Python, run `uv lock --upgrade-package <package>` in `backend/` to update one package. For JavaScript, run `npm update <package>` in the affected package directory, then run its checks with a clean `npm ci`.
+
+The website overrides SVGO's selector dependencies to use patched releases. Remove the overrides when SVGO accepts those versions directly and the website audit stays clear.
+
+Dependabot covers the repository while hosted Renovate is being set up. To switch, grant the [Mend Renovate app](https://github.com/apps/renovate) access to Chamfer, then open a PR that enables `renovate.json` and removes `.github/dependabot.yml` together. Keep Dependabot alerts enabled and confirm the switch when Renovate creates its Dependency Dashboard or opens an update PR. Review and merge update PRs manually.

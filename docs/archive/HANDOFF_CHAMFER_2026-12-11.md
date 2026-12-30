@@ -1,4 +1,4 @@
-# Handoff — Chamfer (formerly PDF-to-STEP), 2026-12-11
+# Handoff - Chamfer (formerly PDF-to-STEP), 2026-12-11
 
 Hostnames, domain and tunnel names are deliberately not written here: they live in the untracked
 `cloudflare-gateway/wrangler.local.toml` and the local `.env`. Placeholders below: `<public-host>` (the public

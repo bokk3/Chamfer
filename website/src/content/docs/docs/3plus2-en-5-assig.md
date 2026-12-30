@@ -28,7 +28,7 @@ Voor een STEP-onderdeel met vrije vormen (een gegoten motorblok, een cilinderkop
 1. **Op 1** in de bankschroef op 10 mm klemmateriaal, **Op 2** omgedraaid met het ruwdeel uit Op 1;
 2. per geïndexeerde richting: **3D-adaptief ruwen** (aluminium Ø16), **restmateriaal** (Ø4) en **steep & shallow
    nafrezen** (0,5 mm stapdiepte);
-3. **alle gaten** gecentreerd en geboord langs hun eigen as — ook schuine poorten — met een controle dat de aanloop
+3. **alle gaten** gecentreerd en geboord langs hun eigen as - ook schuine poorten - met een controle dat de aanloop
    vrij is;
 4. Heidenhain-uitvoer met **`PLANE SPATIAL`**.
 
@@ -37,6 +37,6 @@ cilinderkop (33/33).
 
 ## Reviewpoort
 
-Zodra een plan **5-assig simultane** bewerkingen of een **`ERROR`-botsing** bevat — en voor elk 3+2-programma —
+Zodra een plan **5-assig simultane** bewerkingen of een **`ERROR`-botsing** bevat - en voor elk 3+2-programma -
 wordt niet automatisch gepost. De status blijft `READY_FOR_CAM_REVIEW` en je krijgt een open `.f3d`. Na simulatie in
 Fusion geeft een programmeur het plan expliciet vrij.

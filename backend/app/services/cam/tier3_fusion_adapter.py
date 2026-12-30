@@ -52,7 +52,7 @@ class Tier3FusionAdapter(CAMBackend):
                 backend=self.backend_id,
                 available=False,
                 version=None,
-                detail="Offline — Fusion Add-In niet actief (taken komen in wachtrij).",
+                detail="Offline - Fusion Add-In niet actief (taken komen in wachtrij).",
                 last_heartbeat_at=None,
                 capabilities={"templates": list_fusion_templates(self.settings)},
             )
@@ -79,7 +79,7 @@ class Tier3FusionAdapter(CAMBackend):
                 else f"Online ({hb.get('hostname') or 'werkstation'}, {int(age_s)}s geleden)"
             )
         else:
-            detail = f"Offline (laatste heartbeat {int(age_s)}s geleden — taken komen in wachtrij)"
+            detail = f"Offline (laatste heartbeat {int(age_s)}s geleden - taken komen in wachtrij)"
 
         return CAMHealthStatus(
             backend=self.backend_id,

@@ -12,7 +12,7 @@ happening in the process flow.
 | **2 · FreeCAD (headless)** | automatic 2.5D toolpaths without Fusion | FreeCAD 1.1+ | `.FCStd`, `.h`/`.nc`, toolpath preview |
 | **3 · Fusion** | the full route: 7-step SOP, multiple setups, 3+2, NC check | Autodesk Fusion + add-in | `.f3d` project, `.h`/`.nc`, live progress |
 
-## Level 1 — basic program
+## Level 1 - basic program
 
 The NC generator turns the PartSpec, your tools and machine profile into readable code without AI:
 
@@ -20,12 +20,12 @@ The NC generator turns the PartSpec, your tools and machine profile into readabl
   (universal drilling), `207` (rigid tapping), `251`/`252` (rectangular and circular pocket), ending with `M30`.
 - **ISO G-code:** `G21 G17 G40 G49 G80 G90`, `G54`, `T… M6`, `G81`/`G83`/`G84`, `M30`.
 
-## Level 2 — FreeCAD
+## Level 2 - FreeCAD
 
 Chamfer runs FreeCAD in the background, builds a job with separate tool controllers for roughing and finishing and
 posts to Heidenhain or ISO. `FreeCADCmd.exe` is found automatically; override with `FREECAD_CMD`.
 
-## Level 3 — Fusion
+## Level 3 - Fusion
 
 The [Fusion add-in](/en/docs/fusion-add-in/) pulls tasks from a local queue, builds setups, stock and operations in
 your Fusion, generates the toolpaths, posts the program and reports every step back. The workspace shows **Fusion
@@ -33,5 +33,5 @@ live**: per operation its tool, status and run time. The [NC check](/en/docs/nc-
 
 ## Safety header
 
-Every program starts with a mandatory block: *program not proven in simulation — check datum, clamping and tool
+Every program starts with a mandatory block: *program not proven in simulation - check datum, clamping and tool
 length before release*, with job ID, revision, machine profile, timestamp and the result of the NC check.

@@ -72,7 +72,7 @@ export default function IntegrationsSettings() {
       const res = await api.testWebhook({ webhook_id: whId })
       setMsg({
         ok: res.status === 'DELIVERED',
-        text: `Test-event (${whId}): ${res.status}${res.last_http_status ? ` (HTTP ${res.last_http_status})` : ''}${res.last_error ? ` — ${res.last_error}` : ''}`,
+        text: `Test-event (${whId}): ${res.status}${res.last_http_status ? ` (HTTP ${res.last_http_status})` : ''}${res.last_error ? ` - ${res.last_error}` : ''}`,
       })
       api.listWebhookDeliveries().then(setDeliveries).catch(() => undefined)
     } catch (e) {
@@ -158,7 +158,7 @@ export default function IntegrationsSettings() {
                   <tr key={f.sha256}>
                     <td className="px-2 py-1 font-mono text-slate-200">{f.original_filename}</td>
                     <td className="px-2 py-1">{f.status}</td>
-                    <td className="px-2 py-1 font-mono text-sky-300">{f.job_id ?? f.error_message ?? '—'}</td>
+                    <td className="px-2 py-1 font-mono text-sky-300">{f.job_id ?? f.error_message ?? '-'}</td>
                     <td className="px-2 py-1 text-slate-400">{f.ingested_at.slice(0, 19).replace('T', ' ')}</td>
                   </tr>
                 ))}

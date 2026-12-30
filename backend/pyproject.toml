@@ -1,7 +1,7 @@
 [project]
 name = "chamfer-backend"
 version = "0.8.0"
-description = "Chamfer — Local-first CAD, CAM, 3D-Print & Shopfloor QC platform (FastAPI + build123d + DeepSeek)"
+description = "Chamfer - Local-first CAD, CAM, 3D-Print & Shopfloor QC platform (FastAPI + build123d + DeepSeek)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
@@ -12,7 +12,7 @@ dependencies = [
     "aiosqlite>=0.20",
     "pymupdf>=1.24",
     "pillow>=10.4",
-    "build123d>=0.9",
+    "build123d>=0.14,<0.15",           # 0.15 replaces OCP with nanocct. The CAD pipeline imports OCP.
     "trimesh>=4.4",
     "numpy>=1.26",
     "matplotlib>=3.9",

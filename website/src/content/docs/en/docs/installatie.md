@@ -56,7 +56,7 @@ Install the add-in as described in [Fusion add-in](/en/docs/fusion-add-in/). Wit
 ## Access from other devices
 
 The backend deliberately binds to loopback only. To use the workspace on a tablet at the machine or from another PC,
-publish it through an encrypted tunnel you control — for example `tailscale serve` inside your own tailnet — and set
+publish it through an encrypted tunnel you control - for example `tailscale serve` inside your own tailnet - and set
 `PUBLIC_TAILSCALE_URL` so QR codes on drawings and setup sheets point to that address.
 
 ## Check

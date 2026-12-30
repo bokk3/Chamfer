@@ -49,7 +49,7 @@ def build_flange_hub_qc_plan(params: FlangeHubParams, job_id: str, version: int 
                 max_mm=lim.max_mm,
                 suggested_instrument="Driepuntsbinnenmicrometer",
                 critical=True,
-                notes="XCAF Rood — kritische passing",
+                notes="XCAF Rood - kritische passing",
             )
         )
     else:
@@ -89,7 +89,7 @@ def build_flange_hub_qc_plan(params: FlangeHubParams, job_id: str, version: int 
                 max_mm=lim.max_mm,
                 suggested_instrument="Buitenmicrometer",
                 critical=True,
-                notes="XCAF Rood — centreerpassing",
+                notes="XCAF Rood - centreerpassing",
             )
         )
         b += 1
@@ -131,7 +131,7 @@ def build_flange_hub_qc_plan(params: FlangeHubParams, job_id: str, version: int 
                 suggested_instrument="Draadkaliber GO/NO-GO",
                 quantity=params.bolt_count,
                 critical=True,
-                notes="XCAF Blauw — schroefdraad",
+                notes="XCAF Blauw - schroefdraad",
             )
         )
     else:
@@ -203,7 +203,7 @@ class FlangeHubFamily(ProductFamily[FlangeHubParams]):
         job_id: str,
         output_dir: Path,
     ) -> FamilyBuildResult:
-        # 1. INVARIANTS FIRST — never touch OCCT if invalid
+        # 1. INVARIANTS FIRST - never touch OCCT if invalid
         inv = self.validate_invariants(params)
         if not inv.is_valid:
             msgs = "; ".join(f"[{v.code}] {v.message}" for v in inv.violations if v.severity == "ERROR")

@@ -8,7 +8,7 @@ Met **v5.0** voegt het platform volledig deterministische, engineering-gevalidee
 
 Voor hoogwaardige, complexe 3D-productfamilies (flensnaven, gesmede monoblock-wielen, open waaiers) wordt **geen LLM-code gegenereerd** voor de geometrie:
 
-1. **Zero-AI-CAD Intake (`POST /api/families/{family_id}/intake`):** De intake (`backend/app/services/families/family_intake.py`) leest parameters deterministisch uit formulieren, PDF-tabellen of JSON-specs — zonder dat een LLM 3D-code mag verzinnen.
+1. **Zero-AI-CAD Intake (`POST /api/families/{family_id}/intake`):** De intake (`backend/app/services/families/family_intake.py`) leest parameters deterministisch uit formulieren, PDF-tabellen of JSON-specs - zonder dat een LLM 3D-code mag verzinnen.
 2. **Invariants First (HTTP `422`):** Nog vóórdat Open CASCADE / `build123d` draait, valideert elke familie haar fysische en maakbaarheids-invarianten (`POST /api/families/{family_id}/validate`). Ongeldige combinaties (bijv. boutcirkel te dicht op centerboring of naafwand te dun) worden direct geblokkeerd met gestructureerde foutmeldingen.
 3. **Deterministische `build123d` Compiler (`POST /api/families/{family_id}/build`):** Compileert één waterdichte, analytische B-Rep solid (`Watertight B-Rep Gate`), exporteert XCAF-gekleurde STEP (`AP214`/`AP242`) + `preview.glb` (met face-indexing voor Face Binder en 5-as analyse) en maakt direct een volledige job aan die door kan naar 3D-DFM, 5-as toegankelijkheid, CAM/SOP, QC en Calculatie v2.
 
@@ -46,7 +46,7 @@ Met één klik op het tabblad / paneel **FEM Pre-Check** (`FemStressOverlay.tsx`
    - Als `gmsh` of `ccx` niet op de machine geïnstalleerd zijn, schakelt `fem_runner.py` zonder foutmelding automatisch over op een snelle analytische pre-check (schatting maximale von Mises spanning, veiligheidsfactor en kritieke zones) en geeft expliciet aan welke solver-modus gebruikt is (`gmsh_calculix` vs `analytical_fallback`).
 
 ### Optionele installatie van Gmsh & CalculiX `ccx`
-Wil je volledige 3D FEA lokaal draaien, installeer dan `gmsh` en CalculiX `ccx` en voeg ze toe aan `PATH` — of wijs ze expliciet aan in `.env`:
+Wil je volledige 3D FEA lokaal draaien, installeer dan `gmsh` en CalculiX `ccx` en voeg ze toe aan `PATH` - of wijs ze expliciet aan in `.env`:
 
 ```env
 GMSH_CMD=C:\Tools\gmsh\gmsh.exe

@@ -1,8 +1,8 @@
-# SPEC v3.0 — Brug naar de CNC-Machine, EN ISO 286 QC & Werkplaats/ERP-Koppeling
+# SPEC v3.0 - Brug naar de CNC-Machine, EN ISO 286 QC & Werkplaats/ERP-Koppeling
 
 > **Versie:** 3.0.0  
 > **Bouwt voort op:** `ARCHITECTURE.md` (v1.0), `DRAWING_ENGINE_SPEC.md` (v1.1), `SPEC_V1_5_CAM_SHOPFLOOR.md` (v1.5), `SPEC_V2_0_MULTISIDE_FIXTURING.md` (v2.0), `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` (v2.5)  
-> **Doel:** De cirkel sluiten van tekening naar de echte freesmachine, eindcontrole (QC) en administratie — met **parametrische NC-skeletten (Heidenhain Klartext & ISO G-code)**, een **deterministische EN ISO 286 QC-module (PDF + tablet)**, een **watch-folder / webhook / ERP-integratielaag**, en een **Shopfloor Kiosk-modus** achter Tailscale.
+> **Doel:** De cirkel sluiten van tekening naar de echte freesmachine, eindcontrole (QC) en administratie - met **parametrische NC-skeletten (Heidenhain Klartext & ISO G-code)**, een **deterministische EN ISO 286 QC-module (PDF + tablet)**, een **watch-folder / webhook / ERP-integratielaag**, en een **Shopfloor Kiosk-modus** achter Tailscale.
 
 ---
 
@@ -31,7 +31,7 @@ Zodra software direct raakt aan NC-code en kwaliteitscontrole, gelden strengere 
 
 1. **Zero-LLM NC Generation:** Geen enkele regel NC-code (Heidenhain of ISO) mag ooit door een taalmodel worden gegenereerd. Alle output komt 100% deterministisch uit gevalideerde Jinja2-templates gevoed door `PartSpec v2.0`, `SetupPlan`, `tools.json` en `machine_profiles.json`.
 2. **Simulator-First Contract:** Elk NC-bestand is een **skelet/kladprogramma** voor een 2.5D- of 3+2-assige bewerking. De gebruiker moet expliciet een machineprofiel kiezen, alle DFM-errors (severity `ERROR`) moeten opgelost zijn, en het bestand bevat bovenaan een onverwijderbaar waarschuwingsblok voor droogloop/simulatie.
-3. **Geen 5-assig simultaan of vrije-vorm freespaden:** Als een onderdeel `requires_complex_3d_fallback == true` heeft of niet-ondersteunde vrije-vorm features bevat, genereert de NC-module uitsluitend de ondersteunde 2.5D/boor-operaties en markeert de resterende features expliciet als `; TODO IN CAM: <feature_id> — vrije vorm vereist CAM-toolpath`.
+3. **Geen 5-assig simultaan of vrije-vorm freespaden:** Als een onderdeel `requires_complex_3d_fallback == true` heeft of niet-ondersteunde vrije-vorm features bevat, genereert de NC-module uitsluitend de ondersteunde 2.5D/boor-operaties en markeert de resterende features expliciet als `; TODO IN CAM: <feature_id> - vrije vorm vereist CAM-toolpath`.
 4. **Traceerbare Kwaliteit (QC Audit Trail):** Elke ingevoerde meetwaarde op een QC-rapport wordt onveranderlijk (append-only revisie of timestamped log) opgeslagen met: `part_number`, `revision`, `batch_id`, `serial_number`, `inspector` (via `Tailscale-User-Login`), `instrument_used`, `measured_mm`, `status` (`PASS` / `FAIL` / `WAIVED`).
 5. **Idempotente Automatisering:** De watch-folder rekent voor elk binnenkomend bestand een SHA-256 hash uit. Dezelfde PDF twee keer in de map gooien mag nooit dubbele jobs of dubbele ERP-regels aanmaken (tenzij expliciet `force_reprocess` actief is).
 
@@ -91,7 +91,7 @@ pdf-to-step/
 
 ---
 
-## 3. Module 1 — Parametrische NC-Skelet Generator (`nc_planner.py` & `nc_generator.py`)
+## 3. Module 1 - Parametrische NC-Skelet Generator (`nc_planner.py` & `nc_generator.py`)
 
 ### 3.1 Machineprofielen (`data/machine_profiles.json`)
 Elke werkplaats heeft specifieke besturingen en limieten. De NC-generator leest deze uit `machine_profiles.json`:
@@ -142,16 +142,16 @@ Elke werkplaats heeft specifieke besturingen en limieten. De NC-generator leest 
 Zet een `Setup` (uit v2.0 `SetupPlan`) + `PartSpec v2.0` + `tools.json` deterministisch om in een geordende lijst van `MachiningOperation`-objecten.
 
 **Vaste bewerkingsvolgorde (best practice werkplaats):**
-1. **Vlakfrezen (`face_mill`)** — wanneer ruwmateriaal Z-overmaat > 0 (`stock_raw.z - stock_finished.z`).
-2. **Buitencontour voor- & nafrezen (`outer_contour`)** — indien X/Y-overmaat aanwezig.
-3. **Kamers / Pockets (`pocket_rect`, `pocket_circle`)** — opgedeeld in voorfrezen (0,2 mm wand- en bodemtoegift) en nafrezen.
-4. **Sleuven (`slot`)** — rechte/afgeronde sleufcyclus.
-5. **Centeren / Voorboren (`spot_drill`)** — gegroepeerd voor alle gaten op hetzelfde vlak.
-6. **Boren (`drill` / `peck_drill`)** — automatisch `peck_drill` zodra `depth > 3 × diameter`.
-7. **Verzinken (`counterbore` / `countersink`)** — met passende frees of verzinkboor.
-8. **Ruimen (`ream`)** — voor gaten met nauwe passing (`H7`, `H8` etc.) met voorboormaat uit tabel.
-9. **Schroefdraad tappen (`tap`)** — met kerngatdiameter uit ISO metrische tabel (`M6` → `Ø5.0`, `M8` → `Ø6.8`, `M10` → `Ø8.5`, etc.) en spoed (`P1.0`, `P1.25`, `P1.5`).
-10. **Afschuinen / Ontbramen (`chamfer`)** — met 90° afschuinfrees op `edge_treatments`.
+1. **Vlakfrezen (`face_mill`)** - wanneer ruwmateriaal Z-overmaat > 0 (`stock_raw.z - stock_finished.z`).
+2. **Buitencontour voor- & nafrezen (`outer_contour`)** - indien X/Y-overmaat aanwezig.
+3. **Kamers / Pockets (`pocket_rect`, `pocket_circle`)** - opgedeeld in voorfrezen (0,2 mm wand- en bodemtoegift) en nafrezen.
+4. **Sleuven (`slot`)** - rechte/afgeronde sleufcyclus.
+5. **Centeren / Voorboren (`spot_drill`)** - gegroepeerd voor alle gaten op hetzelfde vlak.
+6. **Boren (`drill` / `peck_drill`)** - automatisch `peck_drill` zodra `depth > 3 × diameter`.
+7. **Verzinken (`counterbore` / `countersink`)** - met passende frees of verzinkboor.
+8. **Ruimen (`ream`)** - voor gaten met nauwe passing (`H7`, `H8` etc.) met voorboormaat uit tabel.
+9. **Schroefdraad tappen (`tap`)** - met kerngatdiameter uit ISO metrische tabel (`M6` → `Ø5.0`, `M8` → `Ø6.8`, `M10` → `Ø8.5`, etc.) en spoed (`P1.0`, `P1.25`, `P1.5`).
+10. **Afschuinen / Ontbramen (`chamfer`)** - met 90° afschuinfrees op `edge_treatments`.
 
 **Snijsnelheid- & voedingsberekening (`cutting_data.py`):**
 - Berekent automatisch $n = \min\left(\text{max\_rpm}, \frac{1000 \cdot V_c}{\pi \cdot D}\right)$ en $F = \min\left(\text{max\_feed}, n \cdot z \cdot f_z\right)$ op basis van `material` (Alu 6082, S355, RVS 304, POM) en het geselecteerde gereedschap uit `tools.json`.
@@ -162,7 +162,7 @@ Het gegenereerde `.h`-bestand moet schoon, idiomatisch en direct in de Heidenhai
 
 * **Header & Veiligheid:**
   * `BEGIN PGM <SAFE_NAME> MM`
-  * Verplichte commentaarregels met `; *** DRAFT SIMULATOR SKELETON — VERIFIEER IN SIMULATOR VOOR GEBRUIK ***`, materiaal, ruwmaat, nulpunt (`PRESET`), en revisie.
+  * Verplichte commentaarregels met `; *** DRAFT SIMULATOR SKELETON - VERIFIEER IN SIMULATOR VOOR GEBRUIK ***`, materiaal, ruwmaat, nulpunt (`PRESET`), en revisie.
   * `BLK FORM 0.1 Z X<x_min> Y<y_min> Z<z_min>` en `BLK FORM 0.2 X<x_max> Y<y_max> Z<z_max>` exact uitgelijnd op het actieve opspan-nulpunt.
 * **Parametrische Q-Parameters bovenaan:**
   * `FN 0: Q1 = +2.0 ; VEILIGHEIDSAFSTAND`
@@ -198,7 +198,7 @@ Weigert generatie (HTTP 422 met gedetailleerde redenen) indien:
 
 ---
 
-## 4. Module 2 — EN ISO 286 QC-Meetrapport & Tablet Eindcontrole
+## 4. Module 2 - EN ISO 286 QC-Meetrapport & Tablet Eindcontrole
 
 ### 4.1 Deterministische EN ISO 286-1/-2 Engine (`iso286.py`)
 Pure Python-implementatie van de Europese passingnorm:
@@ -242,7 +242,7 @@ Leest `PartSpec v2.0` en bouwt automatisch een `QCInspectionPlan` op met genumme
 
 ---
 
-## 5. Module 3 — Watch-Folder, Webhooks & ERP-Integratie
+## 5. Module 3 - Watch-Folder, Webhooks & ERP-Integratie
 
 ### 5.1 Watch-Folder Daemon (`watchfolder.py`)
 Draait automatisch mee in de FastAPI lifespan (uit te schakelen via `WATCHFOLDER_ENABLED=false` in `.env`):
@@ -280,7 +280,7 @@ Exporteert elke goedgekeurde job (of batch van jobs) in 3 schone, direct inleesb
 
 ---
 
-## 6. Module 4 — Shopfloor Kiosk-Modus & Tailscale Identiteit
+## 6. Module 4 - Shopfloor Kiosk-Modus & Tailscale Identiteit
 
 ### 6.1 Identiteit & Lichtgewicht Rollen (`auth_tailscale.py`)
 Omdat de app achter `tailscale serve` draait, injecteert Tailscale automatisch vertrouwde HTTP-headers op elk verzoek:
@@ -395,28 +395,28 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries (
 
 ## 9. Parallelle Taakverdeling voor Coding Agents (Agents 17 t/m 20)
 
-### Agent 17 — CNC Operation Planner & Heidenhain/ISO NC-Generator
+### Agent 17 - CNC Operation Planner & Heidenhain/ISO NC-Generator
 - **Scope:** `data/machine_profiles.json`, `schemas/machine_profile.py`, `schemas/nc_program.py`, `services/nc_planner.py`, `services/nc_generator.py`, `services/nc_templates/heidenhain_tnc.h.j2`, `iso_gcode.nc.j2`, `api/nc.py`, `tests/test_nc_*.py`.
 - **Definition of Done:**
   - Genereert voor een 2.5D-plaat met vlakfrezen, rechthoekige kamer, 4x M8 tapgaten en 2x Ø10 H7 pasgaten zowel een foutloos genummerd Heidenhain `.h`-programma (met `BLK FORM`, `Q`-parameters, `CYCL DEF 232/251/200/207` en gedeelde `LBL` voor het gatenpatroon) als een geldig ISO `.nc`-programma (`G54`, `G81`/`G83`/`G84`).
   - Genereert bij een v2.0 onderdeel met `tilted_planes` correcte `PLANE SPATIAL` / `PLANE RESET STAY` blokken voor een 5-assig Heidenhain-profiel, en weigert netjes met HTTP 422 op een 3-assig profiel.
   - Voert alle safety-checks uit en plaatst altijd het verplichte simulator-waarschuwingsblok in de header.
 
-### Agent 18 — EN ISO 286 Engine & QC-Meetrapport Module
+### Agent 18 - EN ISO 286 Engine & QC-Meetrapport Module
 - **Scope:** `services/iso286.py`, `services/qc_planner.py`, `services/qc_sheet_pdf.py`, `schemas/qc_report.py`, `api/qc.py`, `tests/test_iso286.py`.
 - **Definition of Done:**
   - `test_iso286.py` verifieert minstens 30 bekende standaardpassingen uit het mechanica-tabellenboek (o.a. `Ø6 H7`, `Ø10 H7`, `Ø20 H7`, `Ø20 g6`, `Ø25 JS7`, `Ø30 f7`, `Ø40 H8`, `Ø50 k6`, `Ø100 H7`, `Ø250 h6`) op de exacte µm zonder enige afwijking.
   - Genereert zowel blanco als ingevulde QC-rapport PDF's met ballonnummers, meetmiddeladvies en berekende min/max grenzen.
   - Slaat QC-sessies met `Tailscale-User-Login` audit-trail op in SQLite.
 
-### Agent 19 — Watch-Folder, Webhooks, ERP-Export & Tailscale Roles
+### Agent 19 - Watch-Folder, Webhooks, ERP-Export & Tailscale Roles
 - **Scope:** `services/watchfolder.py`, `services/webhooks.py`, `services/erp_export.py`, `auth_tailscale.py`, `api/integrations.py`, `api/kiosk.py`, `db.py` migraties, `tests/test_watchfolder.py`, `tests/test_erp_webhooks.py`.
 - **Definition of Done:**
   - Een PDF die in `data/inbox/incoming/` wordt gekopieerd, verschijnt binnen 3 seconden als verwerkte job in SQLite en verhuist naar `processed/`. Dezelfde PDF nogmaals kopiëren wordt gededuped via SHA-256.
   - Webhooks worden correct gesigneerd met `X-Signature-256` (HMAC-SHA256) en herhalen automatisch bij HTTP 500/timeout.
   - ERP-export levert valide JSON, UTF-8 CSV (met `;` of `,` optie voor Europese Excel) en goed gevormde XML.
 
-### Agent 20 — Kiosk UI, Tablet QC-View & NC/Integratie-Panelen (Frontend)
+### Agent 20 - Kiosk UI, Tablet QC-View & NC/Integratie-Panelen (Frontend)
 - **Scope:** `frontend/src/pages/KioskHome.tsx`, `QcInspectionPage.tsx`, `components/NcSkeletonPanel.tsx`, `QcReportPanel.tsx`, `IntegrationsSettings.tsx`.
 - **Definition of Done:**
   - `/kiosk` werkt vloeiend op tablet-resoluties (768px–1280px) met grote touch-knoppen en werkende zoek/QR-navigatie.

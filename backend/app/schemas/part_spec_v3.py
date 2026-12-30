@@ -1,4 +1,4 @@
-"""Pydantic v2 contracts for PartSpec v3.0 — Turn-Mill & Rotational Geometry (v4.5).
+"""Pydantic v2 contracts for PartSpec v3.0 - Turn-Mill & Rotational Geometry (v4.5).
 
 Backward-compatible with v1.0 / v2.0 prismatic `PartSpec` (`stock_type="block"`).
 CRITICAL CONVENTION: All radial coordinates in `RevolveProfile` are stored in

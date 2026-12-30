@@ -24,13 +24,13 @@ in de ERP-export.
 
 ## Materiaalkiezer
 
-Overal waar je een materiaal kiest — de offerte, de feature-editor, de dual-input-upload — gebruik je dezelfde
+Overal waar je een materiaal kiest - de offerte, de feature-editor, de dual-input-upload - gebruik je dezelfde
 kiezer:
 
 - **zoeken** op naam, werkstofnummer of AISI (bv. `6082`, `1.4301`, `messing`);
 - **families** als filter: aluminium, staal, gelegeerd & gereedschapsstaal, RVS, titaan, messing & brons, kunststof;
 - per kwaliteit het **werkstofnummer**, de **dichtheid**, de **kiloprijs** en een balk voor **verspaanbaarheid**;
-- **vrije invoer** kan altijd; de kiezer toont dan met welke tarieffamilie de offerte rekent — of waarschuwt als
+- **vrije invoer** kan altijd; de kiezer toont dan met welke tarieffamilie de offerte rekent - of waarschuwt als
   het materiaal niet herkend wordt (dan rekent ze als staal).
 
 De catalogus bevat onder meer EN AW-6082/6061/7075/5083/2017A, S235JR, S355J2, C45, 11SMnPb30, 42CrMo4, 16MnCr5,

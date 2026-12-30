@@ -13,7 +13,7 @@ Chamfer wacht tot het bestand niet meer groeit (`WATCHFOLDER_STABILITY_S`, stand
 ## Webhooks
 
 Gebeurtenissen zoals `job.ready`, `job.verified`, `qc.completed` en `cam.completed` gaan transactioneel in een
-SQLite-outbox — geen aparte message broker nodig. Elke aflevering is een HTTP `POST` met deze headers:
+SQLite-outbox - geen aparte message broker nodig. Elke aflevering is een HTTP `POST` met deze headers:
 
 | Header | Inhoud |
 |---|---|

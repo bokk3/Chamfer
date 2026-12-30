@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $Py = Join-Path $Root 'backend\.venv\Scripts\python.exe'
-if (-not (Test-Path $Py)) { throw "backend venv missing: cd backend; uv venv --python 3.12; uv pip install -e .[dev]" }
+if (-not (Test-Path $Py)) { throw "backend venv missing: cd backend; uv sync --locked --extra dev --no-install-project" }
 if (-not (Test-Path "$Root\frontend\node_modules")) { Push-Location "$Root\frontend"; npm install; Pop-Location }
 
 $cfg = @{}

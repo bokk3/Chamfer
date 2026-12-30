@@ -28,8 +28,8 @@ gefreesd.
 
 De SOP-definities zijn bewerkbare JSON-bestanden in `data/cam_sops/`:
 
-- `standard_milling_alu.json` — aluminium (6082, 7075, …), ook gebruikt voor messing, brons en kunststof;
-- `standard_milling_steel.json` — staal, gelegeerd staal, RVS en titaan.
+- `standard_milling_alu.json` - aluminium (6082, 7075, …), ook gebruikt voor messing, brons en kunststof;
+- `standard_milling_steel.json` - staal, gelegeerd staal, RVS en titaan.
 
 Het materiaal van het onderdeel (uit de [materiaalkiezer](/docs/offerte-en-materialen/)) bepaalt het startrecept;
 je kunt het bij het starten van een run omzetten.

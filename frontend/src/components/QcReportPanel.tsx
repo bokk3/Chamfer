@@ -114,9 +114,9 @@ export default function QcReportPanel({
                     )}
                   </td>
                   <td className="px-2 py-1.5 font-mono text-slate-200">
-                    {it.nominal_mm !== null ? it.nominal_mm.toFixed(3) : '—'}
+                    {it.nominal_mm !== null ? it.nominal_mm.toFixed(3) : '-'}
                   </td>
-                  <td className="px-2 py-1.5 font-mono text-slate-300">{it.tolerance_class ?? '—'}</td>
+                  <td className="px-2 py-1.5 font-mono text-slate-300">{it.tolerance_class ?? '-'}</td>
                   <td className="px-2 py-1.5 font-mono text-slate-200">
                     {it.min_mm !== null && it.max_mm !== null
                       ? `${it.min_mm.toFixed(3)} .. ${it.max_mm.toFixed(3)}`

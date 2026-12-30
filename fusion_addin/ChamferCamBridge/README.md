@@ -1,4 +1,4 @@
-# Chamfer CAM Bridge — Local Autodesk Fusion Add-In (`ChamferCamBridge`)
+# Chamfer CAM Bridge - Local Autodesk Fusion Add-In (`ChamferCamBridge`)
 
 Resident Python add-in for **Autodesk Fusion** that connects your local Fusion workstation to a Dockerized or bare-metal **Chamfer** server over loopback (`http://127.0.0.1:8620`):
 

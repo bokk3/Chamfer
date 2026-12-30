@@ -492,7 +492,7 @@ class Pipeline:
                     continue
                 return {
                     "fatal": (
-                        f"{exc} — native OCCT/build123d-kernel crashte tweemaal op {exc.arch} "
+                        f"{exc} - native OCCT/build123d-kernel crashte tweemaal op {exc.arch} "
                         f"(geen AI-herpoging; zie docs/DOCKER.md voor platformondersteuning)"
                     ),
                     "native_crash": True,

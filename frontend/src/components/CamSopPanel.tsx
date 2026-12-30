@@ -288,7 +288,7 @@ export default function CamSopPanel({ jobId, version, profiles, health, onRunFin
                     <span className={`font-semibold ${checked ? 'text-slate-100' : 'text-slate-500 line-through'}`}>
                       {st.title}
                     </span>
-                    <span className="hidden text-xs text-slate-400 sm:inline">— {st.subtitle}</span>
+                    <span className="hidden text-xs text-slate-400 sm:inline">- {st.subtitle}</span>
                   </label>
                   <span
                     className={`rounded-full px-2 py-0.5 font-mono text-xs ${

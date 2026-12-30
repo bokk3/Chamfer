@@ -267,7 +267,7 @@ export default function MissingDimensionsModal({ job, onRebuilt, onReextract, to
   const banner = (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-600/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
       <span className="font-medium">Wacht op {missing.length} maat/maten</span>
-      <span className="text-amber-200/80">— de tekening of schets vermeldt ze niet; er wordt niets gegokt.</span>
+      <span className="text-amber-200/80">- de tekening of schets vermeldt ze niet; er wordt niets gegokt.</span>
       <button type="button" className={`btn btn-primary ml-auto ${touch ? 'min-h-11' : ''}`} onClick={() => setOpen(true)}>
         Maten invullen
       </button>
@@ -349,7 +349,7 @@ export default function MissingDimensionsModal({ job, onRebuilt, onReextract, to
                     <textarea
                       rows={2}
                       className={`sel-input mt-1 w-full resize-none ${touch ? '!text-base' : ''}`}
-                      placeholder="bv. midden (60,25), R14, breedte 8 mm — of laat leeg voor schatting"
+                      placeholder="bv. midden (60,25), R14, breedte 8 mm - of laat leeg voor schatting"
                       value={values[m.field_path] ?? ''}
                       onChange={(e) => setValues({ ...values, [m.field_path]: e.target.value })}
                     />

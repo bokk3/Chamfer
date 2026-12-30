@@ -11,7 +11,7 @@ not open any ports.
 1. On Windows, run `.\fusion_addin\install_addin.ps1` (or copy `fusion_addin/ChamferCamBridge/` manually into Fusion's add-in folder):
    - **Windows:** `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\ChamferCamBridge\`
    - **macOS:** `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/ChamferCamBridge/`
-2. Check `config.json` — `api_base_url` must match the backend (`http://127.0.0.1:8620` with the service script);
+2. Check `config.json` - `api_base_url` must match the backend (`http://127.0.0.1:8620` with the service script);
    set `custom_post_dir` if you use your own `.cps` posts.
 3. In Fusion: `Shift + S` → **Add-Ins** tab → select the add-in → tick **Run on Startup** → **Run**.
 4. Within ten seconds **Fusion** shows as *online* in the workspace.
@@ -32,10 +32,10 @@ not open any ports.
 
 ## What it handles for you
 
-- **Invalid toolpaths** are skipped silently by the post — the add-in regenerates them and checks that every operation
+- **Invalid toolpaths** are skipped silently by the post - the add-in regenerates them and checks that every operation
   is in the program.
 - **Empty chamfers** are retried with reversed chains, then without leads.
-- **The *Recovered Documents* window** after a crash blocks generation — the add-in tries to close it and gives up
+- **The *Recovered Documents* window** after a crash blocks generation - the add-in tries to close it and gives up
   with a clear message after ten minutes without progress.
 - **Cutter compensation** is posted as `control` for Heidenhain (RL/RR in the control); `wear` would apply it twice.
 

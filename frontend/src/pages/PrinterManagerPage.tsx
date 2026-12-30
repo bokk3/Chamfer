@@ -40,7 +40,7 @@ const QUEUE_STATUS_META: Record<string, { label: string; cls: string }> = {
 }
 
 function fmtDuration(sec: number | null | undefined): string {
-  if (sec == null || sec < 0) return '—'
+  if (sec == null || sec < 0) return '-'
   const h = Math.floor(sec / 3600)
   const m = Math.floor((sec % 3600) / 60)
   if (h > 0) return `${h}u ${String(m).padStart(2, '0')}m`
@@ -48,8 +48,8 @@ function fmtDuration(sec: number | null | undefined): string {
 }
 
 function fmtTemp(actual: number | null, target: number | null): string {
-  if (actual == null && target == null) return '—'
-  const a = actual != null ? `${actual.toFixed(0)}°C` : '—'
+  if (actual == null && target == null) return '-'
+  const a = actual != null ? `${actual.toFixed(0)}°C` : '-'
   const t = target != null && target > 0 ? ` / ${target.toFixed(0)}°C` : ''
   return `${a}${t}`
 }
@@ -224,7 +224,7 @@ export default function PrinterManagerPage() {
         text:
           updated.status === 'completed'
             ? `${item.job_filename}: alle ${updated.copies} stuks voltooid!`
-            : `${item.job_filename}: ${updated.copies_completed}/${updated.copies} klaar — maak het bed leeg voor het volgende stuk.`,
+            : `${item.job_filename}: ${updated.copies_completed}/${updated.copies} klaar - maak het bed leeg voor het volgende stuk.`,
       })
       await refreshLive()
     } catch (err) {
@@ -401,7 +401,7 @@ export default function PrinterManagerPage() {
                         <div>
                           <div className="text-[10px] uppercase text-slate-500">Kamer</div>
                           <div className="font-mono text-slate-100">
-                            {p.chamber_temp_c != null ? `${p.chamber_temp_c.toFixed(0)}°C` : '—'}
+                            {p.chamber_temp_c != null ? `${p.chamber_temp_c.toFixed(0)}°C` : '-'}
                           </div>
                         </div>
                       </div>
@@ -652,7 +652,7 @@ export default function PrinterManagerPage() {
                     if (item) void onDispatch(item, true)
                   }}
                 >
-                  Ja, bed is leeg — start print
+                  Ja, bed is leeg - start print
                 </button>
                 <button type="button" className="btn !py-1 text-xs" onClick={() => setConfirmBedFor(null)}>
                   Annuleren

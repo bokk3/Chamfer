@@ -35,7 +35,7 @@ export default function FemStressOverlay({
       setEngines(res.fem_engines)
       setError(null)
     } catch {
-      // No report persisted yet — user can trigger on demand
+      // No report persisted yet - user can trigger on demand
     }
   }, [jobId])
 
@@ -88,7 +88,7 @@ export default function FemStressOverlay({
           <p className="text-xs text-slate-400">
             {engines?.calculix_ready
               ? 'Gmsh + CalculiX ccx lokaal beschikbaar (volledige 3D tet-mesh)'
-              : 'Analytische voorfilter actief (Gmsh/CalculiX niet geïnstalleerd — automatische fallback)'}
+              : 'Analytische voorfilter actief (Gmsh/CalculiX niet geïnstalleerd - automatische fallback)'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">

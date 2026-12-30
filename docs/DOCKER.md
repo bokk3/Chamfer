@@ -1,6 +1,6 @@
 # Chamfer met Docker & Docker Compose
 
-Chamfer is **Docker-first** opgezet: FastAPI + `build123d`/OCCT + React/Three.js SPA draaien samen in één multi-stage container (`ghcr.io/bokk3/chamfer:latest`) met behoud van **loopback-only** beveiliging op de host (`127.0.0.1:8620`) en volledige compatibiliteit met de lokale **Fusion 360 Bridge Add-In (`ChamferCamBridge`)**, **Tailscale Serve**, **Cloudflare Tunnel** en **LAN 3D-printers**.
+Chamfer is **Docker-first** opgezet: FastAPI + `build123d`/OCCT + React/Three.js SPA draaien samen in één multi-stage container (`ghcr.io/bokk3/chamfer`) met behoud van **loopback-only** beveiliging op de host (`127.0.0.1:8620`) en volledige compatibiliteit met de lokale **Fusion 360 Bridge Add-In (`ChamferCamBridge`)**, **Tailscale Serve**, **Cloudflare Tunnel** en **LAN 3D-printers**.
 
 ```mermaid
 flowchart LR
@@ -25,14 +25,15 @@ flowchart LR
 git clone https://github.com/bokk3/Chamfer.git
 cd Chamfer
 cp .env.example .env
+mkdir -p data
 # Vul in .env minimaal DEEPSEEK_API_KEY in (of zet DEEPSEEK_MOCK=true voor offline/test)
 docker compose up -d --build
 ```
 
-Of gebruik het voorgebouwde image vanuit GitHub Container Registry (GHCR):
+Voor een voorgebouwd image zet je `CHAMFER_IMAGE` in `.env` op de digest uit de GitHub Release. Zonder die instelling bouwt Compose lokaal als `chamfer:local`.
 
 ```bash
-docker compose pull && docker compose up -d
+docker compose pull && docker compose up -d --no-build
 ```
 
 Open daarna in je browser: **http://127.0.0.1:8620** (volgt automatisch `PORT` uit `.env`, of overschrijf met `CHAMFER_PORT`).
@@ -41,9 +42,11 @@ De container publiceert standaard uitsluitend op `127.0.0.1:8620` en slaat alle 
 
 ---
 
+Compose gebruikt UID en GID 1000 voor de bestaande datamap. Pas `CHAMFER_UID` en `CHAMFER_GID` aan als die map een andere eigenaar heeft.
+
 ## 2. Optionele open-source toolchains meebouwen
 
-Standaard bouwt het image slank en snel zonder zware extra CAD/FEM-pakketten. Met build-arguments kun je optionele vrije toolchains direct in het image opnemen:
+Standaard bouwt Compose het distroless image zonder extra CAD/FEM-pakketten. Kies `CHAMFER_BUILD_TARGET=workshop` om optionele toolchains mee te bouwen:
 
 | Build arg | Pakket in container | Functie |
 |---|---|---|
@@ -54,7 +57,7 @@ Standaard bouwt het image slank en snel zonder zware extra CAD/FEM-pakketten. Me
 Voorbeeld (in `.env` of eenmalig op de command line):
 
 ```bash
-INSTALL_FEM=1 INSTALL_SLICER=1 docker compose up -d --build
+CHAMFER_BUILD_TARGET=workshop INSTALL_FEM=1 INSTALL_SLICER=1 docker compose up -d --build
 ```
 
 ---
@@ -120,5 +123,5 @@ docker compose up -d --build
 
 ## 8. Platform- en architectuurondersteuning (`amd64` vs `arm64`)
 
-- **`linux/amd64` (x86_64) & Windows x64:** volledig getest en aanbevolen voor productie (inclusief `ghcr.io/bokk3/chamfer:latest`).
+- **`linux/amd64` (x86_64) & Windows x64:** volledig getest en aanbevolen voor productie (inclusief `ghcr.io/bokk3/chamfer`).
 - **`linux/arm64` (`aarch64`):** experimenteel. Upstream `cadquery-ocp` (OpenCASCADE / OCCT) Python-wheels kunnen op sommige `aarch64`-omgevingen crashen met een native segfault (`BrokenProcessPool`). Chamfer vangt dit vanaf `v0.8.0` veilig af (eenmalige herpoging op een nieuwe worker-pool, daarna directe foutmelding met exitcode/signaal zonder herhaalde AI-calls), maar voor betrouwbare CAD-compilatie raden we een **`linux/amd64`** host aan (of Docker `platform: linux/amd64` met Rosetta/binfmt op Apple Silicon).

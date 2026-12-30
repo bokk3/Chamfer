@@ -479,7 +479,7 @@ export default function TurnMillSetupPanel({ job, onCompiled }: PanelProps) {
                                 onChange={(e) => updateVertex(side, idx, 'z_mm', Number(e.target.value))}
                               />
                             </td>
-                            <td className="py-1 text-rose-300">{v.iso_fit || '—'}</td>
+                            <td className="py-1 text-rose-300">{v.iso_fit || '-'}</td>
                           </tr>
                         ))}
                       </tbody>

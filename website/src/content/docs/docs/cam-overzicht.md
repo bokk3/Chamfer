@@ -12,7 +12,7 @@ toont in de procesflow wat er gebeurt.
 | **2 · FreeCAD (headless)** | automatische 2,5D-banen zonder Fusion | FreeCAD 1.1+ | `.FCStd`, `.h`/`.nc`, banenvoorbeeld |
 | **3 · Fusion** | het volledige pad: 7-staps SOP, meerdere opspanningen, 3+2, NC-controle | Autodesk Fusion + add-in | `.f3d`-project, `.h`/`.nc`, live voortgang |
 
-## Niveau 1 — basisprogramma
+## Niveau 1 - basisprogramma
 
 De NC-generator vertaalt de PartSpec samen met je gereedschappen en machineprofiel zonder AI naar leesbare code:
 
@@ -20,13 +20,13 @@ De NC-generator vertaalt de PartSpec samen met je gereedschappen en machineprofi
   (universeel boren), `207` (synchroon tappen), `251`/`252` (rechthoekige en ronde kamer), afsluiting met `M30`.
 - **ISO G-code:** `G21 G17 G40 G49 G80 G90`, `G54`, `T… M6`, `G81`/`G83`/`G84`, `M30`.
 
-## Niveau 2 — FreeCAD
+## Niveau 2 - FreeCAD
 
 Chamfer start FreeCAD op de achtergrond, bouwt een job met aparte gereedschapscontrollers voor ruwen en nafrezen en
 post naar Heidenhain of ISO. Het pad naar `FreeCADCmd.exe` wordt automatisch gevonden; afwijken kan met
 `FREECAD_CMD`.
 
-## Niveau 3 — Fusion
+## Niveau 3 - Fusion
 
 De [Fusion-add-in](/docs/fusion-add-in/) haalt taken op uit een lokale wachtrij, bouwt setups, ruwdeel en
 bewerkingen in jouw Fusion, genereert de banen, post het programma en meldt elke stap terug. In de werkplek zie je
@@ -40,6 +40,6 @@ Freesmachines (besturing, toerentallen, ijlgang, werkbereik, post) en draaibanke
 
 ## Veiligheidskop
 
-Elk programma begint met een verplicht blok: *programma niet gevolgd in simulatie — controleer nulpunt, opspanning en
+Elk programma begint met een verplicht blok: *programma niet gevolgd in simulatie - controleer nulpunt, opspanning en
 gereedschapslengte vóór vrijgave*, met opdracht-ID, revisie, machineprofiel, tijdstip en het resultaat van de
 NC-controle.

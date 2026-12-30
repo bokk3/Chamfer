@@ -47,7 +47,7 @@ def build_open_impeller_qc_plan(params: OpenImpellerParams, job_id: str, version
             max_mm=lim.max_mm,
             suggested_instrument="Driepuntsbinnenmicrometer",
             critical=True,
-            notes="XCAF Rood — aspassing",
+            notes="XCAF Rood - aspassing",
         )
     )
     b += 1
@@ -184,7 +184,7 @@ class OpenImpellerFamily(ProductFamily[OpenImpellerParams]):
         job_id: str,
         output_dir: Path,
     ) -> FamilyBuildResult:
-        # 1. INVARIANTS FIRST — never touch OCCT if invalid
+        # 1. INVARIANTS FIRST - never touch OCCT if invalid
         inv = self.validate_invariants(params)
         if not inv.is_valid:
             msgs = "; ".join(f"[{v.code}] {v.message}" for v in inv.violations if v.severity == "ERROR")

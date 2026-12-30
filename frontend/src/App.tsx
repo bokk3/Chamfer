@@ -471,7 +471,7 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    title="Additief (3D-printen) — zonder verspaningsdata te verliezen"
+                    title="Additief (3D-printen) - zonder verspaningsdata te verliezen"
                     onClick={() => void switchJobMode('fdm_print')}
                     className={`rounded px-2 py-0.5 text-xs font-medium transition ${isPrintMode ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}
                   >

@@ -1,4 +1,4 @@
-# Handoff Status — v5.5 Standardized 7-Step CAM SOP Engine (FreeCAD 1.1 & Fusion 360)
+# Handoff Status - v5.5 Standardized 7-Step CAM SOP Engine (FreeCAD 1.1 & Fusion 360)
 
 ## 0. v5.5 Milestone Commits (Standardized 7-Step CAM SOP Engine, FreeCAD 1.1.4 Live & Fusion Bridge)
 
@@ -89,11 +89,11 @@
 ### v3.0 Milestone Commits
 | Commit | Phase / Scope | Description |
 |---|---|---|
-| `b55cd5e` | v3.0 Phase 1 — Foundation | 5 idempotent SQLite v3.0 tables (`nc_artifacts`, `qc_sessions`, `qc_measurements`, `ingested_files`, `webhook_deliveries`) + `customer`/`order_ref` job columns in `db.py`; Tailscale identity + optional `data/roles.json` in `auth_tailscale.py`; Pydantic schemas (`machine_profile.py`, `nc_program.py`, `qc_report.py`, `erp_export.py`); `jinja2` + `httpx` in `pyproject.toml`; starter `iso286.py`, `test_iso286.py`, `heidenhain_tnc.h.j2`, `iso_gcode.nc.j2`, `defaults/machine_profiles.json` |
-| `e1b397f` | v3.0 Phase 2 — Agent 17 (NC) | Deterministic cutting data (`cutting_data.py`), operation & shared-`LBL` planner (`nc_planner.py`), Jinja2 renderer + exact Heidenhain `CYCL DEF ... ~` block-numbering validator (`nc_generator.py`), pre-export safety gate (HTTP 422 on DFM `ERROR`, travel limits, tilted planes on 3-axis, or missing tools unless `allow_placeholder_tools=true`), `/api/machines` + `/api/jobs/{id}/nc/*` (`api/nc.py`), `test_nc_heidenhain.py`, `test_nc_iso.py` |
-| `71c08ca` | v3.0 Phase 2 — Agents 18 & 19 (QC, Watch-Folder, Webhooks, ERP, Kiosk) | Ballooned EN ISO 286 / ISO 2768 QC planner (`qc_planner.py`), PyMuPDF vector blank & filled/signed QC PDF generator with QR (`qc_sheet_pdf.py`), `api/qc.py`; Windows/SMB-safe watch-folder with 1.5s stability wait & SHA-256 dedup (`watchfolder.py`); SQLite outbox HMAC-SHA256 webhooks with exponential backoff (`webhooks.py`); JSON/CSV(`;`/`,`)/XML ERP exporter (`erp_export.py`); `api/integrations.py`, `api/kiosk.py`, wired into `main.py`, `jobs.py`, `pipeline.py`, `quotes.py`; `test_qc_module.py`, `test_watchfolder.py`, `test_erp_webhooks.py` |
-| `c699d7f` | v3.0 Phase 3 — Agent 20 (Frontend) | `NcSkeletonPanel.tsx` (red/amber simulator warning banner, syntax-highlighted `.h`/`.nc` viewer, 1-click download/copy), `QcReportPanel.tsx`, `QcInspectionPage.tsx` (`/jobs/:id/qc` tablet live green/red + µm deviation + GO/NO-GO + customer PDF), `KioskHome.tsx` (`/kiosk` high-contrast 4-tab tablet UI + QR/search), `IntegrationsSettings.tsx` (`/settings/integrations`), wired into `main.tsx`, `App.tsx`, `SettingsPage.tsx`, `BatchDashboard.tsx`, `V2Actions.tsx` |
-| `6ed1147` | v3.0 Phase 4 — Verification & Sample `.h` | Exported Heidenhain TNC 640 3+2 sample (`backend/tests/fixtures/sample_tnc640_3plus2.h` + `data/sample_tnc640_3plus2.h`), updated `.env.example` & `HANDOFF_STATUS.md` |
+| `b55cd5e` | v3.0 Phase 1 - Foundation | 5 idempotent SQLite v3.0 tables (`nc_artifacts`, `qc_sessions`, `qc_measurements`, `ingested_files`, `webhook_deliveries`) + `customer`/`order_ref` job columns in `db.py`; Tailscale identity + optional `data/roles.json` in `auth_tailscale.py`; Pydantic schemas (`machine_profile.py`, `nc_program.py`, `qc_report.py`, `erp_export.py`); `jinja2` + `httpx` in `pyproject.toml`; starter `iso286.py`, `test_iso286.py`, `heidenhain_tnc.h.j2`, `iso_gcode.nc.j2`, `defaults/machine_profiles.json` |
+| `e1b397f` | v3.0 Phase 2 - Agent 17 (NC) | Deterministic cutting data (`cutting_data.py`), operation & shared-`LBL` planner (`nc_planner.py`), Jinja2 renderer + exact Heidenhain `CYCL DEF ... ~` block-numbering validator (`nc_generator.py`), pre-export safety gate (HTTP 422 on DFM `ERROR`, travel limits, tilted planes on 3-axis, or missing tools unless `allow_placeholder_tools=true`), `/api/machines` + `/api/jobs/{id}/nc/*` (`api/nc.py`), `test_nc_heidenhain.py`, `test_nc_iso.py` |
+| `71c08ca` | v3.0 Phase 2 - Agents 18 & 19 (QC, Watch-Folder, Webhooks, ERP, Kiosk) | Ballooned EN ISO 286 / ISO 2768 QC planner (`qc_planner.py`), PyMuPDF vector blank & filled/signed QC PDF generator with QR (`qc_sheet_pdf.py`), `api/qc.py`; Windows/SMB-safe watch-folder with 1.5s stability wait & SHA-256 dedup (`watchfolder.py`); SQLite outbox HMAC-SHA256 webhooks with exponential backoff (`webhooks.py`); JSON/CSV(`;`/`,`)/XML ERP exporter (`erp_export.py`); `api/integrations.py`, `api/kiosk.py`, wired into `main.py`, `jobs.py`, `pipeline.py`, `quotes.py`; `test_qc_module.py`, `test_watchfolder.py`, `test_erp_webhooks.py` |
+| `c699d7f` | v3.0 Phase 3 - Agent 20 (Frontend) | `NcSkeletonPanel.tsx` (red/amber simulator warning banner, syntax-highlighted `.h`/`.nc` viewer, 1-click download/copy), `QcReportPanel.tsx`, `QcInspectionPage.tsx` (`/jobs/:id/qc` tablet live green/red + µm deviation + GO/NO-GO + customer PDF), `KioskHome.tsx` (`/kiosk` high-contrast 4-tab tablet UI + QR/search), `IntegrationsSettings.tsx` (`/settings/integrations`), wired into `main.tsx`, `App.tsx`, `SettingsPage.tsx`, `BatchDashboard.tsx`, `V2Actions.tsx` |
+| `6ed1147` | v3.0 Phase 4 - Verification & Sample `.h` | Exported Heidenhain TNC 640 3+2 sample (`backend/tests/fixtures/sample_tnc640_3plus2.h` + `data/sample_tnc640_3plus2.h`), updated `.env.example` & `HANDOFF_STATUS.md` |
 
 ### Prior v2.5 Milestone (Preserved 100%)
 * `47edfe9` (`feat(v2.5): complete self-learning feedback, parametric templates, and 2D sketchpad`) and all v1.0–v2.5 suites remain untouched and passing.
@@ -123,7 +123,7 @@
 * **Verified contents (265 lines, blocks `0`..`147`):**
   * Mandatory simulator warning header (`1`..`12`) + `BLK FORM 0.1` / `0.2` + global `Q1`/`Q2`/`Q3`.
   * `CYCL DEF 232` face milling (`T10` Ø50).
-  * `CYCL DEF 251` rectangular pocket `P1` (`50 × 30 mm`, `R5`, depth `8 mm`) — roughing (`Q215=+1`, `+Q3`) + finishing (`Q215=+2`, `+0`).
+  * `CYCL DEF 251` rectangular pocket `P1` (`50 × 30 mm`, `R5`, depth `8 mm`) - roughing (`Q215=+1`, `+Q3`) + finishing (`Q215=+2`, `+0`).
   * Shared `LBL 10` (2× Ø10 H7: spot drill `T11` → pre-drill Ø9.8 `T34` → ream Ø10 H7 `T37`).
   * Shared `LBL 20` (4× M8 tap pattern: spot drill `T11` → core drill Ø6.8 `T24` → rigid tap `CYCL DEF 207` `Q239=+1.250` `T12`).
   * 3+2 tilted plane `P30`: `PLANE SPATIAL SPA+30.000 SPB+0.000 SPC+0.000 STAY SEQ- TABLE ROT` → spot drill & drill `LBL 30` → `PLANE RESET STAY`.
@@ -143,10 +143,10 @@ ERP_CSV_DELIMITER=;
 ```
 
 ### Runtime Files under `data/` (git-ignored)
-* `data/machine_profiles.json` — Active CNC machine profiles (falls back to `backend/app/defaults/machine_profiles.json` if absent).
-* `data/roles.json` — Optional Tailscale login → role mapping (`operator` / `engineer` / `admin`); local dev without Tailscale headers defaults to `local-user` (`engineer`).
-* `data/webhooks.json` — Configured HMAC-SHA256 webhook endpoints & subscribed events.
-* `data/inbox/{incoming,processing,processed,failed}/` — Watch-folder pipeline directories.
+* `data/machine_profiles.json` - Active CNC machine profiles (falls back to `backend/app/defaults/machine_profiles.json` if absent).
+* `data/roles.json` - Optional Tailscale login → role mapping (`operator` / `engineer` / `admin`); local dev without Tailscale headers defaults to `local-user` (`engineer`).
+* `data/webhooks.json` - Configured HMAC-SHA256 webhook endpoints & subscribed events.
+* `data/inbox/{incoming,processing,processed,failed}/` - Watch-folder pipeline directories.
 
 ---
 

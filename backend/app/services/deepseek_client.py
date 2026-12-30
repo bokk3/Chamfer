@@ -80,7 +80,7 @@ PARTSPEC CONVENTIONS (mandatory):
 - pocket_rect: center, length_x, width_y (before rotation_deg), corner_radius = internal vertical corner radius.
   pocket_circle: diameter. pocket_polygon: points_2d.
 - slot: start_x/start_y -> end_x/end_y = the CENTRES of the two end arcs + width (end arc radius = width / 2).
-  CRITICAL for slot length — TRACE WHERE THE DIMENSION EXTENSION LINES TERMINATE:
+  CRITICAL for slot length - TRACE WHERE THE DIMENSION EXTENSION LINES TERMINATE:
   * If extension lines end on the two arc CENTRE MARKS / crosshairs -> that dimension is ALREADY centre-to-centre (L_ctc = dim; NEVER subtract width).
   * If extension lines are tangent to the OUTERMOST rounded ends of the slot -> that dimension is OVERALL length -> L_ctc = overall_length - width! Cross-check visually: L_overall / width matches the drawn slot's aspect ratio.
   CRITICAL for inclined/rotated slots: check the visual tilt direction on the top view (+X right, +Y up):
@@ -92,7 +92,7 @@ PARTSPEC CONVENTIONS (mandatory):
 - boss_rect / boss_circle: raised extrusion of height out of the face.
   step_cut: open edge cut-out / shoulder = box x_min..x_max, y_min..y_max (face coords, may extend past the
   stock edge) removed to depth.
-- profile_groove (v6.0b / v7.0 — O-ring grooves, seal grooves, T-slots, dovetails, oil grooves, keyways):
+- profile_groove (v6.0b / v7.0 - O-ring grooves, seal grooves, T-slots, dovetails, oil grooves, keyways):
   {type "profile_groove", face "top"|"bottom"|..., path_type "circle"|"line"|"polyline",
    section_type "rectangular"|"t_slot"|"dovetail"|"trapezoid"|"semicircle"|"v_groove",
    width (top opening width mm), depth (cut depth INTO the face mm),

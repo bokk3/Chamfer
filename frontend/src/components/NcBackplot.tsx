@@ -210,7 +210,7 @@ export default function NcBackplot({ jobId, taskId, glbUrl, onClose }: {
 
       {bp && bp.unsupported.length > 0 && (
         <div className="mx-4 mt-2 rounded border border-amber-700/70 bg-amber-950/40 px-3 py-1.5 text-xs text-amber-200">
-          Visuele simulatie actief · bevat controller-specifieke blokken ({bp.unsupported[0]}) — controleer machine-kinematica en aslimieten altijd op de besturing.
+          Visuele simulatie actief · bevat controller-specifieke blokken ({bp.unsupported[0]}) - controleer machine-kinematica en aslimieten altijd op de besturing.
         </div>
       )}
 

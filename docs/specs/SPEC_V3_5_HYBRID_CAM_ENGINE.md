@@ -1,4 +1,4 @@
-# SPEC v3.5 — 3-Laags Hybride CAM-Engine (Cyclus-Templates + FreeCAD Headless + Fusion Bridge)
+# SPEC v3.5 - 3-Laags Hybride CAM-Engine (Cyclus-Templates + FreeCAD Headless + Fusion Bridge)
 
 > **Versie:** 3.5.0  
 > **Bouwt voort op:** `SPEC_V3_0_CNC_BRIDGE_QC_ERP.md` (v3.0)  
@@ -39,7 +39,7 @@ Elke job met een gevalideerde `PartSpec v2.0` + `model.step` krijgt automatisch 
 
 | Situatie / Feature-profiel | Aanbevolen Tier | Fallback als niet beschikbaar | Reden |
 |---|---|---|---|
-| Zuiver prismatisch 2.5D (vlak, rechth./ronde kamer, sleuf, gaten, tap, ruim) of simpele 3+2 boor/kamer-vlakken | **Tier 1 (`cycle_template`)** | — (altijd beschikbaar) | Klaar in <0,5 s; compacte, aan de machine leesbare `CYCL DEF` + `LBL` + `Q`-parameters |
+| Zuiver prismatisch 2.5D (vlak, rechth./ronde kamer, sleuf, gaten, tap, ruim) of simpele 3+2 boor/kamer-vlakken | **Tier 1 (`cycle_template`)** | - (altijd beschikbaar) | Klaar in <0,5 s; compacte, aan de machine leesbare `CYCL DEF` + `LBL` + `Q`-parameters |
 | Vrije 2D-contouren (`pocket_polygon`), open schouders (`step_cut`), *Adaptive Clearing* ruwfrezen, of 3D-oppervlak (`requires_complex_3d_fallback=true`) op 3-asser | **Tier 2 (`freecad_headless`)** | Tier 3 (`fusion_bridge`) | 100% lokaal & headless, echte B-Rep freesbanen (Adaptive + OpenCAMLib), nul licentiekosten |
 | Complexe 3+2 / 5-assige geometrie, Softjaw Op 2 + houder-botsingscontrole, of programmeur wil een bewerkbare `.f3d` voor fijnafstelling | **Tier 3 (`fusion_bridge`)** | Tier 2 (`freecad_headless`) | Industriële Adaptive Clearing, collision checking, `.f3dhsm-template` en volwassen `.cps` post-processors |
 
@@ -131,16 +131,16 @@ pdf-to-step/
 
 ---
 
-## 3. Tier 1 — Cycle Template Adapter (`tier1_cycle_adapter.py`)
+## 3. Tier 1 - Cycle Template Adapter (`tier1_cycle_adapter.py`)
 
 Wrapt de bestaande v3.0 `nc_planner.py` en `nc_generator.py` zonder breekpunten:
 * Alle v3.0 endpoints (`/api/jobs/{job_id}/nc/generate`) blijven achterwaarts compatibel en delegeren intern naar `Tier1CycleAdapter`.
 * `healthcheck()` retourneert altijd `available=True` ("Built-in deterministic Jinja2 engine").
-* Als een onderdeel `requires_complex_3d_fallback=True` of `pocket_polygon` bevat, voegt Tier 1 een expliciete waarschuwing toe met de tip: *"Bevat vrije contouren/3D-vlakken — overweeg Tier 2 (FreeCAD Headless) of Tier 3 (Fusion Bridge)."*
+* Als een onderdeel `requires_complex_3d_fallback=True` of `pocket_polygon` bevat, voegt Tier 1 een expliciete waarschuwing toe met de tip: *"Bevat vrije contouren/3D-vlakken - overweeg Tier 2 (FreeCAD Headless) of Tier 3 (Fusion Bridge)."*
 
 ---
 
-## 4. Tier 2 — Headless FreeCAD 1.1 CAM Worker
+## 4. Tier 2 - Headless FreeCAD 1.1 CAM Worker
 
 ### 4.1 Subprocess Aanroep (Immuun voor de `FreeCADCmd` Import-Valkuil)
 In FreeCAD 1.1 wordt `FreeCADCmd script.py` uitgevoerd als Python `import` (waardoor `if __name__ == "__main__":` stilzwijgend niets doet en met exit code `0` afsluit). `tier2_freecad_adapter.py` roept FreeCAD daarom uitsluitend zo aan:
@@ -190,7 +190,7 @@ Test bij opstarten en op `/api/cam/health`:
 
 ---
 
-## 5. Tier 3 — Lokale Fusion 360 Resident Add-In Bridge
+## 5. Tier 3 - Lokale Fusion 360 Resident Add-In Bridge
 
 ### 5.1 Waarom een Pull-Model (Queue) i.p.v. een Server in Fusion?
 De Fusion desktop-applicatie kan niet echt headless starten en haar Python API crasht zodra calls vanaf een achtergrondthread komen. Daarom communiceert de lokale Add-In via een **pull-wachtrij** met FastAPI:
@@ -294,14 +294,14 @@ CREATE TABLE IF NOT EXISTS worker_heartbeats (
 
 ---
 
-## 8. Frontend — Unified 3-Tier CAM Studio (`CamOrchestratorPanel.tsx`)
+## 8. Frontend - Unified 3-Tier CAM Studio (`CamOrchestratorPanel.tsx`)
 
 Breidt het v3.0 `NcSkeletonPanel.tsx` uit tot een strakke CAM-regiekamer binnen elke job:
 
 1. **Engine Status Balk (bovenaan):** 3 compacte status-pills:
-   * `Tier 1 · Cyclus-Templates` (Groen — Altijd klaar)
+   * `Tier 1 · Cyclus-Templates` (Groen - Altijd klaar)
    * `Tier 2 · FreeCAD 1.1 Headless` (Groen met versie + OCL badge, of Grijs met installatiehint)
-   * `Tier 3 · Fusion Bridge` (Groen `Online` bij heartbeat < 15 s, Oranje `Bezig`, of Grijs `Offline — taken komen in wachtrij`)
+   * `Tier 3 · Fusion Bridge` (Groen `Online` bij heartbeat < 15 s, Oranje `Bezig`, of Grijs `Offline - taken komen in wachtrij`)
 2. **Aanbevolen Strategie Kaart:** Toont de automatische keuze van `cam_router.py` (bijv. *"Aanbevolen: Tier 2 FreeCAD Adaptive (bevat vrije pocket-contour)"*) met één grote startknop, plus 3 tab-kaarten om bewust een andere tier of machineprofiel te kiezen.
 3. **Resultaten & Vergelijkingstabel:** Toont per uitgevoerde CAM-taak: engine, machineprofiel, geschatte looptijd, aantal warnings, en knoppen voor:
    * **Bekijk & Download NC (`.h` / `.nc`)** (met de rode simulator-waarschuwingsbalk en syntax highlighting)
@@ -312,25 +312,25 @@ Breidt het v3.0 `NcSkeletonPanel.tsx` uit tot een strakke CAM-regiekamer binnen 
 
 ## 9. Parallelle Taakverdeling voor Coding Agents (Agents 21 t/m 24)
 
-### Agent 21 — Unified CAM Core, Router, Safety Header & Tool Sync
+### Agent 21 - Unified CAM Core, Router, Safety Header & Tool Sync
 - **Scope:** `services/cam/base.py`, `cam_router.py`, `safety_header.py`, `tools_sync.py`, `tier1_cycle_adapter.py`, `db.py` migratie (`cam_tasks`, `worker_heartbeats`), `data/cam_config.json`, `tests/test_cam_router.py`, `tests/test_tools_sync.py`.
 - **Definition of Done:** Alle 3 routing-scenario's zijn unit-tested; `tools_sync.py` genereert valide `.fctl`/`.fctb` en Fusion `.json` uit `tools.json`; Tier 1 draait foutloos via het nieuwe `CAMBackend` contract.
 
-### Agent 22 — Tier 2 Headless FreeCAD 1.1 CAM Worker
+### Agent 22 - Tier 2 Headless FreeCAD 1.1 CAM Worker
 - **Scope:** `services/cam/tier2_freecad_adapter.py`, `services/cam/workers/freecad_cam_worker.py`, `tests/test_freecad_worker.py`.
 - **Definition of Done:**
   - Gebruikt uitsluitend de `-c "import freecad_cam_worker; ..."` aanroep (nooit `if __name__ == "__main__"`).
   - Map `PartSpec` features deterministisch op STEP-vlakken en genereert voor een plaat met pocket + gaten een echte `.FCStd` + gepost-processte `.h`/`.nc` met veiligheidsheader.
   - Draait met mocked subprocess in CI en bevat een `@pytest.mark.freecad` integratietest die automatisch draait wanneer `FreeCADCmd` lokaal geïnstalleerd is.
 
-### Agent 23 — Tier 3 Fusion Bridge API & Lokale Fusion Python Add-In
+### Agent 23 - Tier 3 Fusion Bridge API & Lokale Fusion Python Add-In
 - **Scope:** `services/cam/tier3_fusion_adapter.py`, `api/cam.py`, `fusion_addin/PdfToStepCamBridge/*`, `tests/test_fusion_bridge_api.py`.
 - **Definition of Done:**
   - FastAPI queue endpoints claimen taken atomisch (geen dubbele verwerking), houden heartbeat bij en valideren multipart uploads (`.f3d` + `.h`/`.nc`).
   - `PdfToStepCamBridge.py` gebruikt strikt `daemon=True` polling-thread + `app.fireCustomEvent` + `CustomEventHandler` + nette `stop()` cleanup, zonder externe pip-packages.
   - `fusion_addin/PdfToStepCamBridge/README.md` legt in 3 stappen uit hoe de map in `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\` geplaatst en op *Run on Startup* gezet wordt.
 
-### Agent 24 — Frontend Unified 3-Tier CAM Studio
+### Agent 24 - Frontend Unified 3-Tier CAM Studio
 - **Scope:** `frontend/src/components/CamOrchestratorPanel.tsx`, integratie in job-detailpagina en `IntegrationsSettings.tsx` (paden & tool-library exportknoppen).
 - **Definition of Done:** Toont live status van alle 3 engines, laat per job een tier starten met live statusupdates, toont `.FCStd`/`.f3d`/`.h`/`.nc` downloads, en slaagt op `npm run build` zonder TypeScript-fouten.
 

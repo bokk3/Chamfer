@@ -585,7 +585,7 @@ export default function FeatureEditor({ jobId, spec, version, report, selectedId
                 checked={!!draft.rework_blank_mode}
                 onChange={(e) => setDraft((d) => ({ ...d, rework_blank_mode: e.target.checked }))}
               />
-              <span className="font-medium text-slate-200">Bestaand halffabricaat — alleen bijbewerken</span>
+              <span className="font-medium text-slate-200">Bestaand halffabricaat - alleen bijbewerken</span>
               {draft.rework_blank_mode && (
                 <span className="ml-auto rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-medium text-amber-300">
                   REWORK
@@ -1120,7 +1120,7 @@ function NumberField({ value, optional, placeholder, disabled, onChange }: {
       enterKeyHint="next"
       disabled={disabled}
       value={text}
-      placeholder={placeholder ?? (optional ? '—' : '0')}
+      placeholder={placeholder ?? (optional ? '-' : '0')}
       onChange={(e) => {
         setText(e.target.value)
         const t = e.target.value.trim().replace(',', '.')

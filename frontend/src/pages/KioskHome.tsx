@@ -334,14 +334,14 @@ export default function KioskHome() {
                       </div>
                       <div>
                         <div className="field-label">Materiaal</div>
-                        <div className="text-base font-semibold text-sky-300">{detail.part_spec?.material || '—'}</div>
+                        <div className="text-base font-semibold text-sky-300">{detail.part_spec?.material || '-'}</div>
                       </div>
                       <div>
                         <div className="field-label">Buitenmaten (mm)</div>
                         <div className="font-mono text-base font-bold">
                           {detail.part_spec
                             ? `${detail.part_spec.stock.length_x} × ${detail.part_spec.stock.width_y} × ${detail.part_spec.stock.thickness_z}`
-                            : '—'}
+                            : '-'}
                         </div>
                       </div>
                       <div>

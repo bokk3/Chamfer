@@ -41,7 +41,7 @@ def build_gear_spline_qc_plan(
     items: list[QCSpecItem] = []
     b = 1
 
-    # 1. Mandatory M_dk (measurement over two pins — DIN 3960 / DIN 5480)
+    # 1. Mandatory M_dk (measurement over two pins - DIN 3960 / DIN 5480)
     mdk = met["m_dk_mm"]
     pin_d = met["measuring_pin_d_mm"]
     tol_mdk = round(max(0.02, 0.015 * params.module_mm), 3)
@@ -64,7 +64,7 @@ def build_gear_spline_qc_plan(
     )
     b += 1
 
-    # 2. Mandatory W_k (base tangent span over k teeth — Wildhaber)
+    # 2. Mandatory W_k (base tangent span over k teeth - Wildhaber)
     wk = met["w_k_mm"]
     k_teeth = int(met["span_k_teeth"])
     tol_wk = round(max(0.02, 0.012 * params.module_mm), 3)
@@ -144,7 +144,7 @@ def build_gear_spline_qc_plan(
                     max_mm=lim.max_mm,
                     suggested_instrument="3-punts binnenmicrometer / pasdoorn",
                     critical=True,
-                    notes="XCAF Rood — kritische aspassing",
+                    notes="XCAF Rood - kritische aspassing",
                 )
             )
             b += 1

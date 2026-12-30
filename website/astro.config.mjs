@@ -14,7 +14,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Chamfer',
-      description: 'Van tekening tot eerste spaan — gemeten, gefreesd, gecontroleerd.',
+      description: 'Van tekening tot eerste spaan - gemeten, gefreesd, gecontroleerd.',
       logo: { light: './src/assets/chamfer-lockup.svg', dark: './src/assets/chamfer-lockup-inverse.svg', replacesTitle: true },
       favicon: '/favicon.svg',
       defaultLocale: 'root',

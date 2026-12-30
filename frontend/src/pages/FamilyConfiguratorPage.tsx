@@ -477,7 +477,7 @@ export default function FamilyConfiguratorPage() {
                     <span className={inv.is_valid ? 'font-semibold text-emerald-300' : 'font-semibold text-rose-300'}>
                       {inv.is_valid
                         ? '✓ Alle geometrische invariants geldig'
-                        : `✕ ${inv.violations.filter((v) => v.severity === 'ERROR').length} invariant-fout(en) — bouw geblokkeerd`}
+                        : `✕ ${inv.violations.filter((v) => v.severity === 'ERROR').length} invariant-fout(en) - bouw geblokkeerd`}
                     </span>
                     <div className="flex flex-wrap gap-1.5 font-mono text-xs text-slate-400">
                       {Object.entries(inv.derived_dimensions).map(([k, v]) => (

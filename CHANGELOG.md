@@ -14,12 +14,27 @@ While Chamfer is below `1.0.0`, **`0.MINOR.PATCH`** is used strictly:
 
 ## [Unreleased]
 
+### Changed
+
+- The default container uses a distroless non-root runtime. Select the `workshop` target to bundle optional workshop tools.
+- An owner-triggered release runs CI, uses GitVersion to calculate the next version, and publishes the image and GitHub Release from the same commit.
+
+### Fixed
+
+- Local Docker Compose starts without a Cloudflare Tunnel token. Set the token when you enable the tunnel profile.
+- In ISO drawing title blocks, wrapped values under single-line labels have more space between lines.
+- Python installs use a shared lockfile in CI and Docker, with a build123d release that still supports Chamfer's OCP imports.
+
+### Security
+
+- Updated PDF.js, Cloudflare gateway tooling, and website build dependencies to address npm advisories.
+
 ---
 
 ## [0.8.0] - 2026-12-12
 
 ### Added
-- **Trusted Internal Reverse-Proxy Allowlist (`CHAMFER_TRUSTED_HOSTS`, #14):** Allow self-hosted Tailscale or LAN reverse proxies (Caddy, nginx, Traefik) to bypass Cloudflare HMAC without disabling fail-closed protection — Cloudflare (`CF-*`) and `X-Bridge-*` headers still always enforce HMAC.
+- **Trusted Internal Reverse-Proxy Allowlist (`CHAMFER_TRUSTED_HOSTS`, #14):** Allow self-hosted Tailscale or LAN reverse proxies (Caddy, nginx, Traefik) to bypass Cloudflare HMAC without disabling fail-closed protection - Cloudflare (`CF-*`) and `X-Bridge-*` headers still always enforce HMAC.
 - **Cancel Running Pipeline Jobs (`POST /api/jobs/{id}/cancel`, #16):** Cleanly cancels in-flight AI extraction / CAD compilation tasks without deleting the job, introduces a distinct `cancelled` terminal state across backend & UI, and adds **Annuleren** / **■ Stop** controls in the desktop header, sidebar `JobList`, and mobile view.
 - **Collapsible Job Page Headers (`#15`):** Independent `localStorage`-persisted collapse toggles (`chamfer.ui.collapseStepper`, `chamfer.ui.collapsePipeline`, `chamfer.ui.collapseUpload`) shrink `ProcessFlow` into a 1-line breadcrumb bar, `PipelineProgress` into a compact 1-line status bar, and the sidebar upload dropzone so the 3D viewer, Spec Editor, and logs get maximum vertical height.
 - **LiteLLM `thinking` Passthrough & Degraded Health Visibility (`#18`):** Automatically retries `extra_body.thinking` with LiteLLM's `allowed_openai_params: ["thinking"]` before falling back; when a gateway still rejects `thinking`, logs a single warning, emits a warning event into the job's pipeline log, and marks `services.optional.deepseek_ai` as `degraded` with `thinking_effective` and `thinking_dropped_reason` in `/api/health` and `/health`.
@@ -37,7 +52,7 @@ While Chamfer is below `1.0.0`, **`0.MINOR.PATCH`** is used strictly:
 ## [0.7.0] - 2026-12-12
 
 ### Added
-- **Automatic Drawing Photo Preprocessing (`photo_preprocess.py`):** EXIF rotation, CamScanner-style sheet quadrilateral detection & perspective deskew (with 2.5% safety margin), and color-preserving illumination normalization for handheld workshop photos — while clean digital CAD screenshots pass through untouched.
+- **Automatic Drawing Photo Preprocessing (`photo_preprocess.py`):** EXIF rotation, CamScanner-style sheet quadrilateral detection & perspective deskew (with 2.5% safety margin), and color-preserving illumination normalization for handheld workshop photos - while clean digital CAD screenshots pass through untouched.
 - **Existing Blank / Rework Mode (`rework_blank_mode` + `existing_in_blank`):** Keeps full 3D CAD geometry on pre-cut blanks (e.g. DIN flanges) while 7-step CAM SOP, DFM tool checks, and EN ISO 286 QC skip facing, outer perimeter, and `REF` features to target only new rework operations.
 - **`24°` Trapezoid Seal Groove (`ProfileGroove` `section_type="trapezoid"`):** Downward-narrowing O-ring/seal groove with `wall_angle_deg`, `SEAL_TRAP_24` preset in Spec Editor, zero false undercut errors, and `SEAL GROOVE` 2D drawing callout.
 - **Heavy Metric Tooling (`tools.json`):** Added `M14` (`T18`/`T44`), `M16` (`T19`/`T45`), `M20` (`T38`/`T46`) spiral taps & core drills plus `VHM 4-Flute Staal Ø16` (`T47`), synced to Fusion & FreeCAD.

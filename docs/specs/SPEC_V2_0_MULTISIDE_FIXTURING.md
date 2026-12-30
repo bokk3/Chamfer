@@ -1,15 +1,15 @@
-# Version 2.0 Specification — Multi-Sided & 3+2 Machining, Softjaw Generator, 3D Revision Diff & Quoting Engine
+# Version 2.0 Specification - Multi-Sided & 3+2 Machining, Softjaw Generator, 3D Revision Diff & Quoting Engine
 
 > **Prerequisite specs:** `ARCHITECTURE.md` (v1.0), `DRAWING_ENGINE_SPEC.md` (v1.1), and `SPEC_V1_5_CAM_SHOPFLOOR.md` (v1.5)
 >
-> **Release Goal:** Graduate the system from single-setup 2.5D plates into a full multi-sided & 3+2 indexed CNC production platform—introducing `PartSpec v2.0` (6 faces + tilted working planes + automatic setup planning), a deterministic **Softjaw STEP generator** for Op 2 workholding, a B-Rep **3D Revision Diff viewer** (Rev A vs. Rev B), and a transparent **Cycle-Time & Cost Quoting Engine** with quantity price breaks.
+> **Release Goal:** Graduate the system from single-setup 2.5D plates into a full multi-sided & 3+2 indexed CNC production platform by introducing `PartSpec v2.0` (6 faces + tilted working planes + automatic setup planning), a deterministic **Softjaw STEP generator** for Op 2 workholding, a B-Rep **3D Revision Diff viewer** (Rev A vs. Rev B), and a transparent **Cycle-Time & Cost Quoting Engine** with quantity price breaks.
 
 ## Agent Kickoff Prompt (Copy-Paste to Start v2.0 Implementation)
 
 ```text
 Read ARCHITECTURE.md, DRAWING_ENGINE_SPEC.md, SPEC_V1_5_CAM_SHOPFLOOR.md, and SPEC_V2_0_MULTISIDE_FIXTURING.md in full before writing code.
 Implement Version 2.0 while preserving 100% backwards-compatibility with stored PartSpec v1.0/v1.1 jobs via an automatic in-memory upgrader.
-All new geometry (multi-sided cuts, 3+2 tilted planes, softjaws with dogbone corner reliefs, and revision boolean diffs) MUST be native B-Rep in build123d/OCCT. Quoting calculations MUST be 100% deterministic math driven by shop_rates.json—never LLM-guessed prices.
+All new geometry (multi-sided cuts, 3+2 tilted planes, softjaws with dogbone corner reliefs, and revision boolean diffs) MUST be native B-Rep in build123d/OCCT. Quoting calculations MUST be 100% deterministic math driven by shop_rates.json. Never use LLM-guessed prices.
 Work in the parallel streams defined in Section 7 and ensure full pytest coverage before marking your stream Done.
 ```
 
@@ -17,11 +17,11 @@ Work in the parallel streams defined in Section 7 and ensure full pytest coverag
 
 1. **Seamless v1.x $\to$ v2.0 Upgrader:** Existing v1.0/v1.1 JSON files in SQLite MUST load cleanly through a Pydantic model validator (`upgrade_part_spec`) without manual DB migrations (`face="top"` remains valid; `tilted_planes` defaults to `[]`).
 2. **Explicit Coordinate Frame Conventions:** Every face (`top`, `bottom`, `front`, `back`, `left`, `right`) and every `tilted_plane` MUST follow a single documented right-handed coordinate convention so Vision extraction, deterministic compilation, and 3D highlighting never mirror or invert axes.
-3. **Swept-Profile Softjaw Safety:** Softjaw cavities MUST be cut using a vertically projected/swept silhouette of the workpiece in its clamping pose—never a raw 3D boolean of the part alone—so undercuts or side pockets never lock the workpiece inside the jaws.
+3. **Swept-Profile Softjaw Safety:** Softjaw cavities MUST be cut using a vertically projected/swept silhouette of the workpiece in its clamping pose (never a raw 3D boolean of the part alone), so undercuts or side pockets never lock the workpiece inside the jaws.
 4. **Pure B-Rep Revision Diffs:** Never compare revisions by mesh distance heuristics alone. Compute exact OCCT boolean solids (`added`, `removed`, `unchanged`) alongside an order-independent semantic `PartSpec` diff.
 5. **Deterministic, Auditable Quoting:** Every Euro/minute in a quote MUST trace back to an explicit volume, surface area, hole count, setup count, and rate from `data/config/shop_rates.json`.
 
-## 2. Schema Upgrade (`PartSpec` v2.0 — Multi-Sided & 3+2 Axis)
+## 2. Schema Upgrade (`PartSpec` v2.0 - Multi-Sided & 3+2 Axis)
 
 Extend `backend/app/schemas/part_spec.py` to support 6-face machining, arbitrary 3+2 indexed planes, and revision lineage:
 
@@ -126,7 +126,7 @@ Relative to global stock spanning $x \in [0, L_x]$, $y \in [0, W_y]$, $z \in [-T
     * **`min_setups_3axis`:** Count of distinct normals (minimum 2 if `bottom` features exist or if Op 2 deck-off is required from raw stock).
     * **`min_setups_5axis_3plus2`:** Count of clamping orientations required assuming a 5-axis trunnion can reach `top` + all 4 side faces + any tilted plane with $n_z \ge -0.15$ in a single setup, requiring a second setup only for `bottom` features.
     * Per-setup feature list, recommended clamping orientation, and suggested workholding type (`vise_hardjaws` for Op 1, `vise_softjaws` for Op 2 when Op 1 removes outer rectangular gripping faces).
-* **Cross-Face Breakthrough & Thin-Web Check (`verifier.py` — DFM v3):**
+* **Cross-Face Breakthrough & Thin-Web Check (`verifier.py` - DFM v3):**
   * For every pair of subtractive features originating from **different** faces/planes, compute the exact minimum 3D Euclidean distance between their cutter tool volumes using OCCT `BRepExtrema_DistShapeShape`.
   * Emit `WARNING` if remaining internal wall/web thickness is in $(0.0, 1.5\text{ mm})$.
   * Emit `ERROR` (unless explicitly flagged `intentional_intersection: true`) if two blind features from opposing faces unintentionally break through into each other.
@@ -169,9 +169,9 @@ Eliminates missed "small customer tweaks" on repeat orders by comparing two job 
      $$S_{\text{added}} = S_{\text{new}} \setminus S_{\text{old}}, \qquad S_{\text{removed}} = S_{\text{old}} \setminus S_{\text{new}}, \qquad S_{\text{unchanged}} = S_{\text{old}} \cap S_{\text{new}}$$
   3. Filter out numerical noise sliver fragments with volume $< 0.05\text{ mm}^3$.
   4. Export a single multi-material `revision_diff.glb`:
-     * $S_{\text{added}}$: **Emerald Green** (`#1EB45A`, solid) — material added in new revision.
-     * $S_{\text{removed}}$: **Signal Red** (`#E61E1E`, solid) — material removed in new revision.
-     * $S_{\text{unchanged}}$: **Neutral Gray** (`#B9BEC4`, opacity `0.30`) — unchanged reference body.
+     * $S_{\text{added}}$: **Emerald Green** (`#1EB45A`, solid) - material added in new revision.
+     * $S_{\text{removed}}$: **Signal Red** (`#E61E1E`, solid) - material removed in new revision.
+     * $S_{\text{unchanged}}$: **Neutral Gray** (`#B9BEC4`, opacity `0.30`) - unchanged reference body.
 * **Semantic `PartSpec` Diff:**
   * Run order-independent feature matching (reusing nearest-neighbor center/type pairing from Phase 2) across `stock`, `tilted_planes`, `features`, `edge_treatments`, `material`, and `general_tolerance`.
   * Classify changes into `BREAKING_CAM` (stock size changed, material changed, added setup face, tighter tolerance like `H7` added), `GEOMETRY_CHANGE` (hole diameter/depth/position moved), and `METADATA_ONLY` (drawing number/note update).
@@ -365,19 +365,19 @@ pdf-to-step/
 
 ## 7. Parallel Work Breakdown for Coding Agents (v2.0)
 
-### Agent A — `PartSpec v2.0`, 6-Face / 3+2 Compiler & Cross-Face DFM v3
+### Agent A - `PartSpec v2.0`, 6-Face / 3+2 Compiler & Cross-Face DFM v3
 * **Scope:** `schemas/part_spec.py` (v2.0 + v1.x auto-upgrader), `services/cad_compiler.py`, `services/setup_planner.py`, `services/verifier.py` (cross-face `BRepExtrema` check), `services/step_xcaf_exporter.py` (multi-face color matching), `tests/test_multiside_3plus2.py`.
 * **Definition of Done:** Compiles a 6-sided test part with an additional $30^\circ$ tilted plane bore (`Lagerblok_Schuin`) into a valid manifold STEP with accurate AP214 face colors on bottom, side, and tilted holes. Detects an intentional 0.8 mm thin web between opposing top and bottom pockets. All existing v1.0/v1.1 tests still pass unmodified.
 
-### Agent B — Automatic Softjaw STEP Generator
+### Agent B - Automatic Softjaw STEP Generator
 * **Scope:** `data/config/vises.json`, `schemas/softjaw.py`, `services/softjaw_generator.py`, `api/softjaws.py`, `tests/test_softjaws.py`.
 * **Definition of Done:** Given a rounded-corner and a sharp-corner part with side pockets, generates a valid 2-solid `softjaws.step` (`Fixed_Jaw`, `Movable_Jaw`) with swept undercut-free cavities, automatic dogbone reliefs on sharp corners, and `softjaws_assembly.glb`. Rejects configurations where grip depth breaches the 3.0 mm bolt-counterbore safety margin.
 
-### Agent C — Visual 3D Revision Diff & Quoting Engine
+### Agent C - Visual 3D Revision Diff & Quoting Engine
 * **Scope:** `schemas/revision.py`, `schemas/quote.py`, `services/revision_diff.py`, `services/quoting_engine.py`, `api/revisions.py`, `api/quotes.py`, `data/config/shop_rates.json`, `tests/test_revision_diff.py`, `tests/test_quoting.py`.
 * **Definition of Done:** Comparing two revisions where 1 pocket got 4 mm deeper and 1 M6 hole became M8 H7 produces exact `added`/`removed` boolean volumes within $\pm 1\%$, exports a 3-color `revision_diff.glb`, and emits a `BREAKING_CAM` semantic report. Quoting engine computes deterministic price breaks (`Q = 1, 5, 10, 25, 50`) and exports valid PDF/CSV summaries.
 
-### Agent D — Frontend v2.0 (Softjaw Modal, 3D Diff Viewer & Quote UI)
+### Agent D - Frontend v2.0 (Softjaw Modal, 3D Diff Viewer & Quote UI)
 * **Scope:** `SetupPlanPanel.tsx`, `SoftjawModal.tsx`, `RevisionDiffPage.tsx`, `QuoteCalculatorPage.tsx`, plus Vise & Shop Rates settings tabs.
 * **Definition of Done:** Operators can inspect setup counts (`3-Axis` vs `5-Axis 3+2`), generate and orbit an interactive Op 2 Softjaw assembly preview in 1 click, toggle Green/Red/Gray layers in the 3D Revision Diff view alongside semantic change badges, and adjust quantities/margins live in the Quote Calculator with PDF export.
 

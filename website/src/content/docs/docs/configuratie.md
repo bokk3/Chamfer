@@ -41,6 +41,6 @@ De 7-staps recepten staan in `data/cam_sops/`.
 
 :::caution
 De configuratieschema's zijn strikt. Voeg je een veld toe na een update, herstart dan eerst de service vóór je de
-configuratie bewaart — anders ziet een oude versie het bestand als ongeldig en zet ze de standaardwaarden terug (het
+configuratie bewaart - anders ziet een oude versie het bestand als ongeldig en zet ze de standaardwaarden terug (het
 oude bestand blijft als `*.broken-*` bewaard).
 :::

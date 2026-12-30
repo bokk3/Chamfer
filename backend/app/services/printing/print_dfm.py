@@ -158,7 +158,7 @@ def analyze_printability(
                 severity="warning",
                 code="UNIT_SCALE_TOO_LARGE",
                 title="Model is groter dan 1000 mm",
-                detail=f"Grootste afmeting is {max_dim:.1f} mm — mogelijk verkeerde exportschaal.",
+                detail=f"Grootste afmeting is {max_dim:.1f} mm - mogelijk verkeerde exportschaal.",
                 metric_value=max_dim,
                 recommendation="Controleer de schaal of splits het onderdeel in je slicer (Cut-tool).",
             )

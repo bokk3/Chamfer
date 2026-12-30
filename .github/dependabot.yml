@@ -8,15 +8,24 @@ updates:
     directory: /
     schedule:
       interval: monthly
-  - package-ecosystem: pip
+    ignore:
+      # Review runtime migrations separately from image refreshes.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: uv
     directory: /backend
     schedule:
       interval: monthly
+    ignore:
+      # Chamfer imports OCP. build123d 0.15 moved to nanocct.
+      - dependency-name: build123d
+        versions: [">=0.15"]
   - package-ecosystem: npm
-    directory: /frontend
-    schedule:
-      interval: monthly
-  - package-ecosystem: npm
-    directory: /website
+    directories:
+      - /frontend
+      - /website
+      - /cloudflare-gateway
     schedule:
       interval: monthly

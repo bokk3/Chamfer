@@ -14,7 +14,7 @@ compares the result with the 3D model.
 | **Leftover** | material remains where the model is empty |
 | **Rapid through material** | an `FMAX` move passes through the stock |
 | **Tap too deep** | a tapping cycle goes deeper than the drilled hole |
-| *Chamfer deviation* | small deviation (≤ 1 mm) while deburring — informational, not counted as an error |
+| *Chamfer deviation* | small deviation (≤ 1 mm) while deburring - informational, not counted as an error |
 
 The check understands linear and circular moves (`L`, `CC`/`C`, `CR`, `CP`), cutter compensation `RL`/`RR`
 (including removing loops in the offset), drilling cycles (`200`, `207`) with `M99`, and the `BLK FORM`.

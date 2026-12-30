@@ -1,7 +1,7 @@
 """3D-DFM Engine v3 on Real B-Rep / Mesh Geometry (SPEC_V4_0 §8).
 
 Performs genuine geometric DFM analysis on any imported STEP (Dual-Input or direct
-STEP upload) — never bounding-box heuristics alone:
+STEP upload) - never bounding-box heuristics alone:
 1. Undercuts & setup-axis visibility via ``trimesh`` line-of-sight raycasting
    across ``(+Z, -Z, +X, -X, +Y, -Y)``.
 2. Thin-wall & spoke-thickness check via inward-normal ``trimesh`` raycasting
@@ -327,7 +327,7 @@ def analyze_step_dfm_3d(
                     severity="WARNING",
                     message=(
                         f"Dunne wand gedetecteerd: {worst_val:.2f} mm < {warn_wall:g} mm ({mat_grp}) "
-                        f"op {len(warn_faces)} vlak(ken) — kans op trilling/vervorming."
+                        f"op {len(warn_faces)} vlak(ken) - kans op trilling/vervorming."
                     ),
                     measured_value_mm=round(worst_val, 3),
                     limit_value_mm=warn_wall,
