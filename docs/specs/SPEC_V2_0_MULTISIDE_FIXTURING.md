@@ -2,14 +2,14 @@
 
 > **Prerequisite specs:** `ARCHITECTURE.md` (v1.0), `DRAWING_ENGINE_SPEC.md` (v1.1), and `SPEC_V1_5_CAM_SHOPFLOOR.md` (v1.5)
 >
-> **Release Goal:** Graduate the system from single-setup 2.5D plates into a full multi-sided & 3+2 indexed CNC production platform-introducing `PartSpec v2.0` (6 faces + tilted working planes + automatic setup planning), a deterministic **Softjaw STEP generator** for Op 2 workholding, a B-Rep **3D Revision Diff viewer** (Rev A vs. Rev B), and a transparent **Cycle-Time & Cost Quoting Engine** with quantity price breaks.
+> **Release Goal:** Graduate the system from single-setup 2.5D plates into a full multi-sided & 3+2 indexed CNC production platform by introducing `PartSpec v2.0` (6 faces + tilted working planes + automatic setup planning), a deterministic **Softjaw STEP generator** for Op 2 workholding, a B-Rep **3D Revision Diff viewer** (Rev A vs. Rev B), and a transparent **Cycle-Time & Cost Quoting Engine** with quantity price breaks.
 
 ## Agent Kickoff Prompt (Copy-Paste to Start v2.0 Implementation)
 
 ```text
 Read ARCHITECTURE.md, DRAWING_ENGINE_SPEC.md, SPEC_V1_5_CAM_SHOPFLOOR.md, and SPEC_V2_0_MULTISIDE_FIXTURING.md in full before writing code.
 Implement Version 2.0 while preserving 100% backwards-compatibility with stored PartSpec v1.0/v1.1 jobs via an automatic in-memory upgrader.
-All new geometry (multi-sided cuts, 3+2 tilted planes, softjaws with dogbone corner reliefs, and revision boolean diffs) MUST be native B-Rep in build123d/OCCT. Quoting calculations MUST be 100% deterministic math driven by shop_rates.json-never LLM-guessed prices.
+All new geometry (multi-sided cuts, 3+2 tilted planes, softjaws with dogbone corner reliefs, and revision boolean diffs) MUST be native B-Rep in build123d/OCCT. Quoting calculations MUST be 100% deterministic math driven by shop_rates.json. Never use LLM-guessed prices.
 Work in the parallel streams defined in Section 7 and ensure full pytest coverage before marking your stream Done.
 ```
 
@@ -17,7 +17,7 @@ Work in the parallel streams defined in Section 7 and ensure full pytest coverag
 
 1. **Seamless v1.x $\to$ v2.0 Upgrader:** Existing v1.0/v1.1 JSON files in SQLite MUST load cleanly through a Pydantic model validator (`upgrade_part_spec`) without manual DB migrations (`face="top"` remains valid; `tilted_planes` defaults to `[]`).
 2. **Explicit Coordinate Frame Conventions:** Every face (`top`, `bottom`, `front`, `back`, `left`, `right`) and every `tilted_plane` MUST follow a single documented right-handed coordinate convention so Vision extraction, deterministic compilation, and 3D highlighting never mirror or invert axes.
-3. **Swept-Profile Softjaw Safety:** Softjaw cavities MUST be cut using a vertically projected/swept silhouette of the workpiece in its clamping pose, so undercuts or side pockets never lock the workpiece inside the jaws.
+3. **Swept-Profile Softjaw Safety:** Softjaw cavities MUST be cut using a vertically projected/swept silhouette of the workpiece in its clamping pose (never a raw 3D boolean of the part alone), so undercuts or side pockets never lock the workpiece inside the jaws.
 4. **Pure B-Rep Revision Diffs:** Never compare revisions by mesh distance heuristics alone. Compute exact OCCT boolean solids (`added`, `removed`, `unchanged`) alongside an order-independent semantic `PartSpec` diff.
 5. **Deterministic, Auditable Quoting:** Every Euro/minute in a quote MUST trace back to an explicit volume, surface area, hole count, setup count, and rate from `data/config/shop_rates.json`.
 

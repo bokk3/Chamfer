@@ -17,7 +17,7 @@ Work in the parallel streams defined in Section 6. Every backend module MUST inc
 ## 1. Non-Negotiable v2.5 Principles
 
 1. **No Black-Box Fine-Tuning - Measurable Prompt & Few-Shot Iteration:** Never introduce opaque model fine-tuning pipelines. Accuracy improvements MUST happen through versioned prompts, deterministic Golden Dataset regression testing, and bounded few-shot hint retrieval whose impact is proven via A/B benchmark scores.
-2. **Zero External Infra Overhead:** Keep the workstation stack lightweight. Few-shot retrieval uses SQLite metadata + FTS5 scoring-never introduce Qdrant, Milvus, Pinecone, or Redis.
+2. **Zero External Infra Overhead:** Keep the workstation stack lightweight. Few-shot retrieval uses SQLite metadata + FTS5 scoring. Never introduce Qdrant, Milvus, Pinecone, or Redis.
 3. **Strict Expression Sandboxing for Templates:** Parametric template formulas MUST be evaluated with a whitelist-only Python AST evaluator supporting basic arithmetic and trigonometry (`+`, `-`, `*`, `/`, `min`, `max`, `round`, `sin`, `cos`, `pi`, `sqrt`). **NEVER** call Python `eval()` or `exec()` on template expressions.
 4. **Zero-AI Fast Path for Templates & Sketchpad:** Instantiating a parametric template or editing geometry in the 2D Sketchpad compiles `PartSpec v2.0` $\to$ `model.step` + `preview.glb` + `drawing.pdf` purely deterministically with zero DeepSeek API calls.
 5. **Single Source of Truth in UI:** The 2D SVG Sketchpad (`Sketchpad2D.tsx`) and tabular `FeatureEditor.tsx` MUST bind to the exact same React state tree (`PartSpec v2.0`) with a shared Undo/Redo history stack-never maintain a separate duplicate CAD state in the canvas.
@@ -56,7 +56,7 @@ Improves `deepseek-flash` extraction accuracy on tricky workshop drawings withou
 
 ### 2.3 Parametric Workshop Template Library (`template_engine.py`)
 
-Allows machinists and engineers to generate recurring CNC parts in 15 seconds by filling 4–8 parameters-no PDF, no sketch, no AI latency.
+Allows machinists and engineers to generate recurring CNC parts in 15 seconds by filling 4–8 parameters. This requires no PDF, sketch, or AI processing.
 
 * **Template Storage (`data/templates/*.json`):** Each template is a versioned JSON file declaring:
   * Typed input parameters (`number`, `integer`, `enum`, `boolean`) with `min`, `max`, `step`, `default`, and `unit`.

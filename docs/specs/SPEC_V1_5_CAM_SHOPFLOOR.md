@@ -2,7 +2,7 @@
 
 > **Prerequisite specs:** `ARCHITECTURE.md` (v1.0) and `DRAWING_ENGINE_SPEC.md` (v1.1)
 >
-> **Release Goal:** Upgrade validated `PartSpec v1.1` outputs from "geometrically correct STEP files" into **shopfloor-ready CAM packages**-adding real workshop tool-library DFM checks, OCCT/XCAF STEP AP214 face color coding, automated raw-stock sizing + 1-page setup sheets, QR-linked tablet 3D inspection over Tailscale, multi-page PDF batch splitting, and silent operator-correction telemetry for v2.5.
+> **Release Goal:** Upgrade validated `PartSpec v1.1` outputs from "geometrically correct STEP files" into **shopfloor-ready CAM packages** by adding real workshop tool-library DFM checks, OCCT/XCAF STEP AP214 face color coding, automated raw-stock sizing + 1-page setup sheets, QR-linked tablet 3D inspection over Tailscale, multi-page PDF batch splitting, and silent operator-correction telemetry for v2.5.
 
 ## Agent Kickoff Prompt (Copy-Paste to Start v1.5 Implementation)
 
@@ -131,7 +131,7 @@ Color-code critical manufacturing faces inside `model.step` so CAM software (Fus
 
 * **QR Code Generator (`qr_helper.py`):**
 
-  * Uses Python `qrcode` with pure SVG path output (`qrcode.image.svg.SvgPathImage`)-zero blurry raster bitmaps.
+  * Uses Python `qrcode` with pure SVG path output (`qrcode.image.svg.SvgPathImage`) to avoid blurry raster bitmaps.
 
   * Target URL: `{PUBLIC_TAILSCALE_URL}/shopfloor/{job_id}` (fallback to relative warning badge if `PUBLIC_TAILSCALE_URL` is unset).
 
@@ -183,7 +183,7 @@ Customer RFQ packages frequently bundle 5–30 drawings into a single PDF.
 
   * Whenever an operator saves edits via `PATCH /api/jobs/{job_id}/spec` or clicks **"Mark Verified"**, compute a structured JSON diff (`changed_feature_types`, `field_diffs`, `was_modified`) and insert a row into `spec_corrections`.
 
-* **Minimal Read-Only Stats Endpoint (`GET /api/metrics/accuracy`):** Returns total verified jobs, untouched-pass rate, and correction counts per `feature.type`-ready for v2.5's golden-dataset exporter.
+* **Minimal Read-Only Stats Endpoint (`GET /api/metrics/accuracy`):** Returns total verified jobs, untouched-pass rate, and correction counts per `feature.type` for use by v2.5's golden-dataset exporter.
 
 ## 3. Data Contracts & Configuration Schemas
 

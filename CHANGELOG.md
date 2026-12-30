@@ -17,7 +17,7 @@ While Chamfer is below `1.0.0`, **`0.MINOR.PATCH`** is used strictly:
 ### Fixed
 
 - Local Docker Compose starts without a Cloudflare Tunnel token. Set the token when you enable the tunnel profile.
-- Wrapped material values in ISO drawing title blocks have enough space between lines to stay readable.
+- In ISO drawing title blocks, wrapped values under single-line labels have more space between lines.
 - Python installs use a shared lockfile in CI and Docker, with a build123d release that still supports Chamfer's OCP imports.
 
 ### Security
