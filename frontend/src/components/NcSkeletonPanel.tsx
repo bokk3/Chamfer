@@ -104,7 +104,7 @@ export default function NcSkeletonPanel({
             NC-Skelet Generator (Deterministisch)
           </h3>
           <p className="text-xs text-slate-400">
-            Heidenhain TNC Klartext (.h) &amp; ISO G-code (.nc) — nul AI, 100% deterministische cycli.
+            Heidenhain TNC Klartext (.h) &amp; ISO G-code (.nc) - nul AI, 100% deterministische cycli.
           </p>
         </div>
         {result && (
@@ -122,7 +122,7 @@ export default function NcSkeletonPanel({
       {/* Mandatory simulator safety banner */}
       <div className="rounded-md border-2 border-amber-500/80 bg-rose-950/50 px-3 py-2.5 text-xs text-amber-100">
         <div className="font-bold uppercase tracking-wide text-rose-300">
-          ⚠ Veiligheidswaarschuwing — Draft Simulator Skelet
+          ⚠ Veiligheidswaarschuwing - Draft Simulator Skelet
         </div>
         <p className="mt-0.5 text-amber-100/95">
           NOOIT blind op de spil starten! Simuleer dit skelet altijd eerst in de Heidenhain TNC-simulator of

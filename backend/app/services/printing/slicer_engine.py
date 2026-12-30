@@ -142,7 +142,7 @@ def get_print_health(s: Settings) -> dict[str, Any]:
             "version": active_ver,
             "detail": f"{active_ver} gereed ({active_exe})"
             if active_exe
-            else "Geen lokale CLI-slicer gevonden — installeer een gratis open-source slicer (OrcaSlicer, PrusaSlicer of CuraEngine) of zet SLICER_CMD in .env. .3MF/.STL export werkt altijd!",
+            else "Geen lokale CLI-slicer gevonden - installeer een gratis open-source slicer (OrcaSlicer, PrusaSlicer of CuraEngine) of zet SLICER_CMD in .env. .3MF/.STL export werkt altijd!",
             "executable": active_exe,
             "slicers": all_s,
         },
@@ -358,7 +358,7 @@ def run_print_slice(
                 ]
             else:
                 warnings.append(
-                    f"CuraEngine vereist een definitiebestand {def_cfg.name} in data/config/slicer_profiles/ — teruggevallen op Tier 1 schatter"
+                    f"CuraEngine vereist een definitiebestand {def_cfg.name} in data/config/slicer_profiles/ - teruggevallen op Tier 1 schatter"
                 )
 
         if cmd:
@@ -386,7 +386,7 @@ def run_print_slice(
                         f"CLI-slicer ({active_kind}) teruggevallen op Tier 1 schatter: {err_tail[0] if err_tail else proc.returncode}"
                     )
             except Exception as exc:  # noqa: BLE001
-                warnings.append(f"CLI-slicer fout ({exc}) — teruggevallen op Tier 1 schatter")
+                warnings.append(f"CLI-slicer fout ({exc}) - teruggevallen op Tier 1 schatter")
 
     mat_cost = (total_grams / 1000.0) * filament.cost_eur_kg
     mach_cost = (est_time_min / 60.0) * printer.hourly_rate_eur

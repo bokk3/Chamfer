@@ -1,4 +1,4 @@
-# Chamfer — System Architecture & Engineering Contract (v7.0)
+# Chamfer - System Architecture & Engineering Contract (v7.0)
 
 ## 1. Mission & Non-Negotiable Principles
 Build a local-first, **Docker-first** CAD/CAM/3D-Print/QC platform (accessible remotely only via **Tailscale Serve** or the fail-closed **Cloudflare Worker + Tunnel** gateway) that converts 2D technical drawings, workshop photos, sketches, DXF, and STEP/STL inputs into CNC-ready **B-Rep STEP files** (`.step`, ISO 10303 AP214/AP242), verified NC programs, and shopfloor QC plans with minimal human rework.
@@ -16,31 +16,31 @@ Build a local-first, **Docker-first** CAD/CAM/3D-Print/QC platform (accessible r
 
 To maximize accuracy on real CNC drawings, AI never blindly guesses CAD code directly from a full-page PDF image. Instead, every uploaded PDF moves through six controlled stages:
 
-### Stage 1 — PDF Preprocessing & Vector Extraction (`PyMuPDF` / `fitz`)
+### Stage 1 - PDF Preprocessing & Vector Extraction (`PyMuPDF` / `fitz`)
 * **Deterministic extraction:** Parse all embedded PDF vectors (lines, circles, arcs) and text blocks with exact `(x, y)` bounding-box coordinates.
 * **High-resolution rendering & tiling:** Render the full drawing at 300 DPI **and** slice automatic high-res overlapping crops (4–6 quadrant/view tiles + a dedicated title-block crop). This prevents tiny callouts such as `Ø6.5 H7` from becoming unreadable when the vision model downscales large sheets.
 
-### Stage 2 — Feature Extraction to Strict JSON (`deepseek-flash`)
+### Stage 2 - Feature Extraction to Strict JSON (`deepseek-flash`)
 * Send the full-sheet overview, high-res tiles, and PyMuPDF-extracted text spans to `deepseek-flash` with Thinking Mode and structured JSON output enabled.
 * The model does **not** write CAD code here. It populates the strict `PartSpec` JSON schema (stock dimensions, datum origin, outer profile, pockets, holes, threads, tolerances) and assigns a `confidence` score (`0.0–1.0`) to every dimension and feature.
 
-### Stage 3 — Hybrid 3D Generation to STEP & GLB (`build123d` / OCCT)
-* **Layer 1 (Deterministic Compiler — ~90% of milling work):** Fixed Python code translates standard 2.5D features (outer profile, pockets, through/blind/counterbored holes, slots, bosses, shoulders, chamfers, fillets) directly into `build123d` operations. Zero hallucination risk.
-* **Layer 2 (AI Code Fallback — Complex 3D):** Triggered only when `requires_complex_3d_fallback` is `true` (e.g., lofts, angled compound planes, freeform surfaces). `deepseek-v4-pro` generates a `build123d` script from the `PartSpec` JSON and executes it in an isolated subprocess sandbox (`cad_sandbox.py`).
+### Stage 3 - Hybrid 3D Generation to STEP & GLB (`build123d` / OCCT)
+* **Layer 1 (Deterministic Compiler - ~90% of milling work):** Fixed Python code translates standard 2.5D features (outer profile, pockets, through/blind/counterbored holes, slots, bosses, shoulders, chamfers, fillets) directly into `build123d` operations. Zero hallucination risk.
+* **Layer 2 (AI Code Fallback - Complex 3D):** Triggered only when `requires_complex_3d_fallback` is `true` (e.g., lofts, angled compound planes, freeform surfaces). `deepseek-v4-pro` generates a `build123d` script from the `PartSpec` JSON and executes it in an isolated subprocess sandbox (`cad_sandbox.py`).
 * Exports both a CNC-ready `.step` file and a lightweight `.glb` mesh for browser inspection.
 
-### Stage 4 — Geometry & CNC-DFM Validation (`verifier.py`)
+### Stage 4 - Geometry & CNC-DFM Validation (`verifier.py`)
 * Runs automated gatekeeper checks before any file is marked ready: manifold solid check (`is_valid`), single-solid verification, bounding-box dimensional accuracy (`±0.01 mm`), minimum internal pocket corner radii, depth-to-diameter ratios, and thin-wall checks.
 * Renders 4 orthographic verification views (Top, Front, Right, Isometric) as a composite PNG (`ortho_check.png`).
 
-### Stage 5 — Self-Healing Visual Verification Loop (Max 3 Iterations)
+### Stage 5 - Self-Healing Visual Verification Loop (Max 3 Iterations)
 * Sends the rendered orthographic PNGs alongside the original PDF reference to `deepseek-flash` acting as a visual critic.
 * If OCCT raises a kernel error or the critic spots missing features / mismatched geometry, the structured error log and visual discrepancy report are routed back to Stage 2 (to correct `PartSpec`) or Stage 3 (to repair fallback code) for up to 3 automatic retries.
 
-### Stage 6 — Operator Verification & Instant Rebuild (Browser UI)
+### Stage 6 - Operator Verification & Instant Rebuild (Browser UI)
 * Displays a split-screen workstation view over Tailscale: original PDF on the left, interactive Three.js 3D `.glb` viewer on the right, and an editable `PartSpec` table underneath.
 * Any dimension with `confidence < 0.85` is highlighted in amber alongside DFM warnings.
-* Editing a value in the UI sends `PATCH /api/jobs/{job_id}/spec` and triggers an immediate deterministic CAD rebuild in under 1 second—without making a new AI API call.
+* Editing a value in the UI sends `PATCH /api/jobs/{job_id}/spec` and triggers an immediate deterministic CAD rebuild in under 1 second without making a new AI API call.
 
 ---
 
@@ -221,13 +221,13 @@ All backend and frontend agents MUST conform to this exact JSON structure. All d
 ```
 
 ### Supported Deterministic `features[].type` Values (v1)
-* `hole` — through, blind, counterbore, or countersink
-* `pocket_rect` — rounded rectangle pocket
-* `pocket_circle` — circular pocket
-* `pocket_polygon` — arbitrary 2D closed wire with optional corner fillets
-* `slot` — straight obround slot defined by start/end `(x, y)` and width
-* `boss_rect` / `boss_circle` — raised extrusion on a target face
-* `step_cut` — open edge cutout / shoulder
+* `hole` - through, blind, counterbore, or countersink
+* `pocket_rect` - rounded rectangle pocket
+* `pocket_circle` - circular pocket
+* `pocket_polygon` - arbitrary 2D closed wire with optional corner fillets
+* `slot` - straight obround slot defined by start/end `(x, y)` and width
+* `boss_rect` / `boss_circle` - raised extrusion on a target face
+* `step_cut` - open edge cutout / shoulder
 
 ---
 
@@ -254,7 +254,7 @@ Every generated `Part` MUST pass these automated checks before a job is marked `
 3. **Internal Corner Radius Check (CNC Milling):** Emit a `WARNING` if any internal pocket has `corner_radius < 1.5 mm` or `0 mm` (sharp non-millable corner), suggesting a minimum endmill radius or dogbone relief.
 4. **Depth-to-Diameter Ratio:** Emit a `WARNING` if hole depth exceeds `5 × diameter` or pocket depth exceeds `4 × corner_radius`.
 5. **Thin Wall Detection:** Emit a `WARNING` if the distance between any feature boundary and the stock edge is under `1.5 mm`.
-6. **CAM Face Color Coding (Phase 2 — STEP AP214/XCAF):** Tag threaded cylindrical faces (e.g., Blue) and tight-tolerance `H7` bores (e.g., Red) in STEP XCAF metadata so CAM software (Fusion 360, Mastercam, HyperMILL, SolidCAM) and operators recognize them immediately.
+6. **CAM Face Color Coding (Phase 2 - STEP AP214/XCAF):** Tag threaded cylindrical faces (e.g., Blue) and tight-tolerance `H7` bores (e.g., Red) in STEP XCAF metadata so CAM software (Fusion 360, Mastercam, HyperMILL, SolidCAM) and operators recognize them immediately.
 
 ---
 
@@ -262,19 +262,19 @@ Every generated `Part` MUST pass these automated checks before a job is marked `
 
 Assign one agent per workstream below. Agents coordinate strictly through this `ARCHITECTURE.md` and the `PartSpec` schema:
 
-### Agent 1 — Core Backend, Persistence & Tailscale Deployment
+### Agent 1 - Core Backend, Persistence & Tailscale Deployment
 * **Scope:** `backend/app/main.py`, `config.py`, `db.py`, `api/jobs.py`, `api/health.py`, `schemas/part_spec.py`, `scripts/dev.sh`, `scripts/start_tailscale.sh`, `.env.example`.
 * **Definition of Done:** Uploading a PDF creates a job in SQLite, stores files under `data/jobs/<id>/`, streams mock SSE stage events, exposes all Section 7 endpoints, and serves `/frontend/dist` cleanly on `127.0.0.1:8000`.
 
-### Agent 2 — PDF Vector/Text Parser & DeepSeek Vision Extractor
+### Agent 2 - PDF Vector/Text Parser & DeepSeek Vision Extractor
 * **Scope:** `backend/app/services/pdf_parser.py`, `backend/app/services/deepseek_client.py`.
 * **Definition of Done:** Given a technical PDF, extracts text + bounding boxes + vector primitives and renders the full sheet plus 4–6 overlapping high-res tiles and a title-block crop. Calls `deepseek-flash` via the OpenAI SDK (`base_url="https://api.deepseek.com"`) and returns a Pydantic-validated `PartSpec` with zero schema errors. Implements the Files API reuse and visual critic prompt comparing original PDF sheets against `ortho_check.png`.
 
-### Agent 3 — Deterministic `build123d` Compiler, Sandbox & Verifier
+### Agent 3 - Deterministic `build123d` Compiler, Sandbox & Verifier
 * **Scope:** `backend/app/services/cad_compiler.py`, `cad_sandbox.py`, `verifier.py`, `pipeline.py`, `backend/tests/*`.
 * **Definition of Done:** Compiles the Section 6 example `PartSpec` JSON into a valid `.step` and `.glb`, renders a 4-view `ortho_check.png`, passes all `pytest` dimensional assertions (`±0.01 mm`), enforces the 15s subprocess timeout for `cad_sandbox.py`, and triggers DFM warnings on sharp internal pocket corners.
 
-### Agent 4 — React + TypeScript + Three.js Frontend
+### Agent 4 - React + TypeScript + Three.js Frontend
 * **Scope:** `frontend/*`.
 * **Definition of Done:** Responsive split-screen workstation UI featuring PDF drag-and-drop upload, live SSE pipeline progress stepper, side-by-side PDF viewer (`pdfjs-dist`) and orbitable Three.js `.glb` viewer (`@react-three/fiber`), interactive `PartSpec` editor highlighting `confidence < 0.85` in amber, instant `"Herbereken STEP"` button (`PATCH /spec`), DFM warning badges, and one-click `.step` download.
 
@@ -282,9 +282,9 @@ Assign one agent per workstream below. Agents coordinate strictly through this `
 
 ## 10. Recommended Build Order & Milestones
 
-1. **Milestone 1 — Foundation (Agent 3 + Agent 1):** Finalize `part_spec.py` and build the deterministic `build123d` compiler tested against 3 real example JSONs from your workshop. Import the resulting `.step` files into your CAM software to verify clean B-Rep geometry before introducing any AI.
-2. **Milestone 2 — Extraction Accuracy (Agent 2):** Collect 5–10 representative workshop PDF drawings in `backend/tests/fixtures/` as a regression benchmark. Tune PDF tiling overlap, vector/text prompt injection, and `deepseek-flash` prompts until extraction accuracy consistently clears your threshold.
-3. **Milestone 3 — UI & Tailscale Rollout (Agent 4 + Ops):** Build the frontend against mock endpoints in parallel, wire up SSE + `PATCH /spec` instant rebuilds, and deploy behind `tailscale serve --bg 8000` with workshop ACLs enabled.
+1. **Milestone 1 - Foundation (Agent 3 + Agent 1):** Finalize `part_spec.py` and build the deterministic `build123d` compiler tested against 3 real example JSONs from your workshop. Import the resulting `.step` files into your CAM software to verify clean B-Rep geometry before introducing any AI.
+2. **Milestone 2 - Extraction Accuracy (Agent 2):** Collect 5–10 representative workshop PDF drawings in `backend/tests/fixtures/` as a regression benchmark. Tune PDF tiling overlap, vector/text prompt injection, and `deepseek-flash` prompts until extraction accuracy consistently clears your threshold.
+3. **Milestone 3 - UI & Tailscale Rollout (Agent 4 + Ops):** Build the frontend against mock endpoints in parallel, wire up SSE + `PATCH /spec` instant rebuilds, and deploy behind `tailscale serve --bg 8000` with workshop ACLs enabled.
 
 ---
 
@@ -360,7 +360,7 @@ agents do not have to rediscover them.
 ### 11.5 Sandbox
 AST allow-list (`build123d`, `math`, `numpy`; no dunders, no exec/eval/open/getattr, no exporters), separate
 `python -I` interpreter with a scrubbed environment, temporary cwd and restricted builtins; output crosses back
-only as a BREP file. The 15 s budget applies to the generated code itself — interpreter start + `import build123d`
+only as a BREP file. The 15 s budget applies to the generated code itself - interpreter start + `import build123d`
 (≈10 s on this workstation) has its own 90 s limit. This is defence in depth, not a hard security boundary.
 
 ### 11.6 Job folder
@@ -494,7 +494,7 @@ data/jobs/<job_id>/
 * **STEP** (`POST /api/jobs/from-step`, `step_ingestor.py`, zero AI): the solid is moved to the datum (x,y ≥ 0,
   top face Z0) and recognised into a documentation PartSpec: rounded corners, a uniform top chamfer, holes on all
   six faces (coaxial stacks → counterbore / countersink / drill tip; a hole starting in a pocket floor counts as
-  entering from that face — "open end" is tested with a point classifier), pocket / slot / circular-pocket /
+  entering from that face - "open end" is tested with a point classifier), pocket / slot / circular-pocket /
   step floors seen from top or bottom, straight-edged free pockets as polygons. Flat-bottomed blind bores ≥ Ø8
   without a seat are milled circular pockets. Threads are not in a B-Rep: bores at an ISO tap-drill size are listed
   as questions. The recognised spec is recompiled; when the volume matches within 0.1 % it is **complete** and

@@ -14,7 +14,7 @@ het ruwdeel en vergelijkt het resultaat met het 3D-model.
 | **Restmateriaal** | er blijft materiaal staan waar het model leeg is |
 | **IJlgang door materiaal** | een `FMAX`-beweging gaat door het ruwdeel |
 | **Tap te diep** | een tapcyclus gaat dieper dan het geboorde gat |
-| *Afschuiningsafwijking* | kleine afwijking (≤ 1 mm) bij afbramen — informatief, telt niet als fout |
+| *Afschuiningsafwijking* | kleine afwijking (≤ 1 mm) bij afbramen - informatief, telt niet als fout |
 
 De controle begrijpt lineaire en cirkelbewegingen (`L`, `CC`/`C`, `CR`, `CP`), radiuscorrectie `RL`/`RR` (inclusief
 het wegwerken van lussen in de offset), boorcycli (`200`, `207`) met `M99` en de `BLK FORM`.

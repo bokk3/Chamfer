@@ -30,7 +30,7 @@ const TIER_META: Record<CAMBackendId, { label: string; short: string; desc: stri
 }
 
 function fmtCycle(sec: number | null): string {
-  if (sec === null || sec === undefined) return '—'
+  if (sec === null || sec === undefined) return '-'
   const m = Math.floor(sec / 60)
   const s = Math.round(sec % 60)
   return m > 0 ? `${m}m ${s}s` : `${s}s`
@@ -174,7 +174,7 @@ export default function CamOrchestratorPanel({ jobId, version }: { jobId: string
         <div>
           <h3 className="text-sm font-semibold text-slate-100">Hybride 3-Laags CAM Studio (v3.5)</h3>
           <p className="text-xs text-slate-400">
-            Deterministische CAM-router — Tier 1 Cyclus-Templates · Tier 2 FreeCAD 1.1 · Tier 3 Fusion Bridge
+            Deterministische CAM-router - Tier 1 Cyclus-Templates · Tier 2 FreeCAD 1.1 · Tier 3 Fusion Bridge
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 text-xs">

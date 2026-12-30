@@ -127,7 +127,7 @@ def evaluate_pdf_complexity(
             spline_ratio=spline_ratio,
             reasons=reasons,
             recommended_action=(
-                "Complex vrijgevormd 3D-onderdeel gedetecteerd — upload het bijbehorende .step-bestand "
+                "Complex vrijgevormd 3D-onderdeel gedetecteerd - upload het bijbehorende .step-bestand "
                 "via Dual-Input (STEP + PDF) of kies een parametrische productfamilie."
             ),
         )

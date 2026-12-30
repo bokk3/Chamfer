@@ -1,6 +1,6 @@
 # Veilig werken vanaf school of onderweg (`https://cad.example.com`)
 
-Met deze opstelling gebruik je jouw thuis-laptop (inclusief Open CASCADE, FreeCAD 1.1.4 en Autodesk Fusion 360) gewoon vanuit elke browser op school of op je telefoon — **zonder** dat je thuisnetwerk open op het internet staat en **zonder** dat je VPN-software op een schoolcomputer hoeft te installeren.
+Met deze opstelling gebruik je jouw thuis-laptop (inclusief Open CASCADE, FreeCAD 1.1.4 en Autodesk Fusion 360) gewoon vanuit elke browser op school of op je telefoon - **zonder** dat je thuisnetwerk open op het internet staat en **zonder** dat je VPN-software op een schoolcomputer hoeft te installeren.
 
 ---
 
@@ -32,7 +32,7 @@ Zie het als een beveiligd wachthuisje met een privé-tunnel naar je slaapkamer/w
 
 ## 3. Je laptop thuis klaarzetten vóór je naar school gaat
 
-Er draait al een **automatische Windows-bewaker (watchdog)** op je laptop (`Chamfer service`). Die controleert **elke 5 minuten** (en bij het aanzetten van Windows) of de server, Tailscale én de Cloudflare-tunnel nog draaien — en start ze zelf opnieuw op als er iets wegvalt.
+Er draait al een **automatische Windows-bewaker (watchdog)** op je laptop (`Chamfer service`). Die controleert **elke 5 minuten** (en bij het aanzetten van Windows) of de server, Tailscale én de Cloudflare-tunnel nog draaien - en start ze zelf opnieuw op als er iets wegvalt.
 
 Check vóór je weggaat alleen deze 2 dingen:
 1. **Laptop aan de lader** en in Windows Instellingen → *Energie en accu* → *Scherm en slaapstand* op netstroom op **Nooit in slaapstand** zetten (anders gaat de wifi/tunnel slapen!).
@@ -55,14 +55,14 @@ Je wilt bij de laatste regels zien:
 
 Wil je later je 2FA-QR-code opnieuw op het scherm toveren (bijvoorbeeld voor een nieuwe telefoon), of je wachtwoord / 2FA helemaal verversen?
 
-### Optie A — Alleen opnieuw de QR-code tonen voor een bestaande sleutel
+### Optie A - Alleen opnieuw de QR-code tonen voor een bestaande sleutel
 ```powershell
 cd C:\path\to\Chamfer\cloudflare-gateway
 node scripts/gen-secrets.mjs --qr <JOUW_BASE32_SLEUTEL>
 ```
 Er verschijnt direct een scanbare QR-code in PowerShell én er wordt tijdelijk een scherpe afbeelding (`chamfer-totp-qr.png`) in je Windows temp-map opgeslagen die je met **Proton Authenticator** kunt scannen (verwijder dat tijdelijke plaatje daarna weer).
 
-### Optie B — Nieuw wachtwoord of nieuwe 2FA-sleutel instellen
+### Optie B - Nieuw wachtwoord of nieuwe 2FA-sleutel instellen
 ```powershell
 cd C:\path\to\Chamfer\cloudflare-gateway
 npm run gen-secrets

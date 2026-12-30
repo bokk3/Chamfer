@@ -168,7 +168,7 @@ export default function PrintWorkspacePanel({
               Tier 2 · Open-source CLI-slicer:{' '}
               {cliReady
                 ? `Online (${cliVersion})`
-                : 'Niet geïnstalleerd — ondersteunt OrcaSlicer, PrusaSlicer & CuraEngine (.3MF werkt altijd)'}
+                : 'Niet geïnstalleerd - ondersteunt OrcaSlicer, PrusaSlicer & CuraEngine (.3MF werkt altijd)'}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">

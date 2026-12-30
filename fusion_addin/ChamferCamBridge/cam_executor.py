@@ -1,4 +1,4 @@
-"""Main-thread Fusion 360 CAM executor (Tier 3) — zero external dependencies.
+"""Main-thread Fusion 360 CAM executor (Tier 3) - zero external dependencies.
 
 Runs exclusively inside Fusion's CustomEventHandler on the UI thread:
 1. Downloads `model.step` (and optional `softjaws.step` + `.f3dhsm-template`).
@@ -187,7 +187,7 @@ def extract_holder_collisions_from_setup(
                 "tool_diameter_mm": t_diam,
                 "stickout_mm": stickout_mm,
                 "ld_ratio": ld_ratio,
-                "message": f"Grote uitsteeklengte L/D={ld_ratio:.1f} ({stickout_mm:.1f} mm / Ø{t_diam:.1f} mm) — risico op trillingen/afbuiging.",
+                "message": f"Grote uitsteeklengte L/D={ld_ratio:.1f} ({stickout_mm:.1f} mm / Ø{t_diam:.1f} mm) - risico op trillingen/afbuiging.",
             })
 
     return findings

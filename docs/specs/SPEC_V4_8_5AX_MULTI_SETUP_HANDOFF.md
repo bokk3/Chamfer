@@ -1,4 +1,4 @@
-# SPEC v4.8 — 5-Assige Bereikbaarheid, Multi-Setup Fusion 85%-Handoff & Multi-Machine Quoting v2
+# SPEC v4.8 - 5-Assige Bereikbaarheid, Multi-Setup Fusion 85%-Handoff & Multi-Machine Quoting v2
 
 > **Versie:** 4.8.0  
 > **Bouwt voort op:** `SPEC_V3_5_HYBRID_CAM_ENGINE.md` (v3.5), `SPEC_V4_0_STEP_PDF_DUAL_INPUT.md` (v4.0), `SPEC_V4_5_TURN_MILL_ROTATIONAL.md` (v4.5)  
@@ -108,7 +108,7 @@ pdf-to-step/
 
 ---
 
-## 3. Module 1 — 3+2 / 5-Assige Bereikbaarheidsanalyse (`accessibility.py` — in starter pack)
+## 3. Module 1 - 3+2 / 5-Assige Bereikbaarheidsanalyse (`accessibility.py` - in starter pack)
 
 Analyseert `StepGeometryInventory` (uit v4.0) + optionele `Dfm3DReport`-undercuts deterministisch:
 
@@ -128,17 +128,17 @@ Analyseert `StepGeometryInventory` (uit v4.0) + optionele `Dfm3DReport`-undercut
 
 ---
 
-## 4. Module 2 — Multi-Setup Planner & Fusion Bridge v2
+## 4. Module 2 - Multi-Setup Planner & Fusion Bridge v2
 
 ### 4.1 Multi-Setup Planner (`multi_setup_planner.py`)
 Genereert een `MultiSetupPlan` met een geordende lijst van `LinkedSetupSpec`-objecten:
 
-* **Patroon A — Turn-Mill / Velg / Flens (`rotational_hint == True` + freesfeatures):**
+* **Patroon A - Turn-Mill / Velg / Flens (`rotational_hint == True` + freesfeatures):**
   * `Setup 1 (Turning)`: Cilindrische staf/buis of smeedling (`forging`), klauwplaat-opspanning, template `turn_od_id_standard.f3dhsm-template`.
   * `Setup 2 (Milling 3+2 / 5-Ax)`: `stock_from_preceding_setup = True`, opspanfixture (`opspanmal` / `softjaws.step`), 3+2 index-oriëntaties uit `accessibility.py`, template `5ax_adaptive_steep_shallow.f3dhsm-template`.
-* **Patroon B — Meerzijdig Prismatisch (`op_count >= 2` op 3-asser of 6-zijdig op 5-asser):**
+* **Patroon B - Meerzijdig Prismatisch (`op_count >= 2` op 3-asser of 6-zijdig op 5-asser):**
   * `Setup 1 (Milling)`: Klemopspanning op ruwblok, alle `+Z` en zijdelingse 3+2 features.
-  * `Setup 2 (Milling — Op 2)`: `stock_from_preceding_setup = True`, laadt v2.0 `softjaws.step` automatisch in als fixture-body, vlakt achterzijde en bewerkt `-Z` features.
+  * `Setup 2 (Milling - Op 2)`: `stock_from_preceding_setup = True`, laadt v2.0 `softjaws.step` automatisch in als fixture-body, vlakt achterzijde en bewerkt `-Z` features.
 
 ### 4.2 Fusion Bridge v2 Uitbreiding (`fusion_addin/PdfToStepCamBridge/cam_executor.py`)
 Breidt de main-thread executor uit zodat één taak een volledige `setups: list[LinkedSetupSpec]` array kan verwerken in één `.f3d`-bestand:
@@ -164,7 +164,7 @@ Breidt de main-thread executor uit zodat één taak een volledige `setups: list[
 
 ---
 
-## 5. Module 3 — Multi-Machine Quoting Engine v2 (`quoting_v2.py` — in starter pack)
+## 5. Module 3 - Multi-Machine Quoting Engine v2 (`quoting_v2.py` - in starter pack)
 
 Vervangt de simpele enkel-machine schatting uit v2.0 voor complexe en multi-proces stukken:
 
@@ -247,19 +247,19 @@ CREATE TABLE IF NOT EXISTS quotes_v2 (
 
 ## 7. Parallelle Taakverdeling voor Coding Agents (Agents 33 t/m 36)
 
-### Agent 33 — Multi-Setup Planner, Handoff Evaluator & API
+### Agent 33 - Multi-Setup Planner, Handoff Evaluator & API
 - **Scope:** `services/cam_5ax/multi_setup_planner.py`, `handoff_evaluator.py`, `api/cam_5ax.py`, `db.py` migraties, `tests/test_multi_setup_planner.py`.
 - **Definition of Done:** Genereert voor zowel een **velg/flens** (Op 1 Turning → Op 2 5-Axis) als een **6-zijdig blok** (Op 1 3+2 → Op 2 Softjaw) een geldig `MultiSetupPlan`; blokkeert directe NC-export wanneer `requires_5ax_simultaneous=True` of `holder_collisions` een `ERROR` bevat; slaat offertes op en koppelt ze aan `erp_export.py`.
 
-### Agent 34 — Fusion Bridge v2 Multi-Setup & Collision Extractor
+### Agent 34 - Fusion Bridge v2 Multi-Setup & Collision Extractor
 - **Scope:** `fusion_addin/PdfToStepCamBridge/cam_executor.py` (v2 uitbreiding), uitbreiding `api/cam.py` `/complete` endpoint (`holder_collisions_json`, `setup_cycle_times_json`), `tests/test_fusion_multisetup_api.py`.
 - **Definition of Done:** `cam_executor.py` maakt meerdere setups in één `.f3d` met `fromPrecedingSetup` op Op 2, koppelt fixture-bodies, extraheert operatie-errors/warnings en tool $L/D$-stickouts naar `holder_collisions_json`, en blijft 100% main-thread safe.
 
-### Agent 35 — 3D Accessibility Visualizer & 5-Ax UI (`Accessibility5AxPanel.tsx`)
+### Agent 35 - 3D Accessibility Visualizer & 5-Ax UI (`Accessibility5AxPanel.tsx`)
 - **Scope:** `frontend/src/components/Accessibility5AxPanel.tsx`, integratie met `StepFaceBinder.tsx` 3D-kleuroverlays.
 - **Definition of Done:** Toont tabel met berekende 3+2 `(A, C)` / `PLANE SPATIAL` oriëntaties, kleurt de bijbehorende `face_indices` per oriëntatie in de Three.js-viewer, en markeert 5-assig simultaan zones in opvallend magenta.
 
-### Agent 36 — 85%-Handoff Checklist & Multi-Machine Quote UI
+### Agent 36 - 85%-Handoff Checklist & Multi-Machine Quote UI
 - **Scope:** `frontend/src/components/MultiSetupHandoffCard.tsx`, `QuoteV2Panel.tsx`, integratie in job-overzicht en ERP-exportknop.
 - **Definition of Done:** Toont gekoppelde Op 1 → Op 2 setup-keten, één-klik **"Bouw 85%-klare .f3d in Fusion"**, interactieve 5-minuten checklist met houder-botsingswaarschuwingen, en een overzichtelijke multi-machine staffeltabel (1..100 stuks) met badge *"MRR-schatting"* vs. *"CAM-geverifieerd"*; `npm run build` slaagt met nul fouten.
 

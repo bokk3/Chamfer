@@ -48,7 +48,7 @@ export const ui = {
         {
           k: 'Gefreesd',
           t: 'Een volledig CAM-project, geen schets van een programma.',
-          d: 'Chamfer zet de bewerkingen klaar in Fusion volgens een vaste werkplaatsvolgorde — vlakken, ruwen, nafrezen, centeren, boren, tappen, afbramen — met jouw gereedschappen en snijwaarden. Ook 3+2 voor vrije vormen.',
+          d: 'Chamfer zet de bewerkingen klaar in Fusion volgens een vaste werkplaatsvolgorde - vlakken, ruwen, nafrezen, centeren, boren, tappen, afbramen - met jouw gereedschappen en snijwaarden. Ook 3+2 voor vrije vormen.',
         },
         {
           k: 'Gecontroleerd',
@@ -61,12 +61,12 @@ export const ui = {
       eyebrow: 'Hoe het werkt',
       title: 'Zes stappen. Jij keurt elke stap goed.',
       steps: [
-        { t: 'Tekening binnen', d: 'Sleep een PDF, screenshot, DXF of STEP in de werkplek — of fotografeer een A4-schets. Een multi-pagina offerteaanvraag wordt per onderdeel opgesplitst.' },
+        { t: 'Tekening binnen', d: 'Sleep een PDF, screenshot, DXF of STEP in de werkplek - of fotografeer een A4-schets. Een multi-pagina offerteaanvraag wordt per onderdeel opgesplitst.' },
         { t: 'Maten nakijken', d: 'Tekening en 3D-model staan naast elkaar. Onzekere waarden zijn gemarkeerd; pas een getal aan en het STEP-model is binnen een seconde herbouwd.' },
         { t: 'Model & tekening', d: 'Een waterdicht B-Rep-model (geen mesh) met CAM-kleuren op de vlakken, een ISO-werktekening en een opspanblad met QR-code.' },
-        { t: 'CAM in Fusion', d: 'De add-in bouwt de opspanning, het ruwdeel en alle bewerkingen in jouw Fusion — met jouw gereedschapsbibliotheek. Je volgt het live, bewerking per bewerking.' },
+        { t: 'CAM in Fusion', d: 'De add-in bouwt de opspanning, het ruwdeel en alle bewerkingen in jouw Fusion - met jouw gereedschapsbibliotheek. Je volgt het live, bewerking per bewerking.' },
         { t: 'Heidenhain-programma', d: 'Klartext met radiuscorrectie (RL/RR), boor- en tapcycli en PLANE SPATIAL voor 3+2. Synchroon tappen staat vast op toerental × spoed.' },
-        { t: 'Controle & vrijgave', d: 'De NC-controle staat bovenaan het programma. Speel het af in de TNC-weergave, bekijk de backplot en geef het vrij — of open het .f3d en stuur bij.' },
+        { t: 'Controle & vrijgave', d: 'De NC-controle staat bovenaan het programma. Speel het af in de TNC-weergave, bekijk de backplot en geef het vrij - of open het .f3d en stuur bij.' },
       ],
     },
     nc: {
@@ -74,7 +74,7 @@ export const ui = {
       title: 'Programma’s die een TNC-frezer meteen leest.',
       lead: 'Geen generieke G-code met een vertaallaag: Chamfer post rechtstreeks naar Klartext, met de conventies die je aan een TNC 640 verwacht.',
       bullets: [
-        'Contouren met RL/RR — de besturing rekent met R + DR uit je gereedschapstabel.',
+        'Contouren met RL/RR - de besturing rekent met R + DR uit je gereedschapstabel.',
         'Boren, centeren en synchroon tappen als cycli (200, 207), kernboor gecontroleerd tegen de taptabel.',
         '3+2 met PLANE SPATIAL; 5-assig simultaan blijft achter een reviewpoort.',
         'Een veiligheidskop en het resultaat van de NC-controle bovenaan elk programma.',
@@ -88,7 +88,7 @@ export const ui = {
         { src: '/shots/flow.webp', alt: 'Procesflow met tekening, 3D-model en de stappen tot NC', cap: 'Eén scherm per onderdeel: van tekening tot programma, met de volgende stap altijd in beeld.' },
         { src: '/shots/fusion-live.webp', alt: 'Live voortgang van de CAM-generatie in Fusion', cap: 'Fusion live: elke bewerking met gereedschap, status en looptijd.' },
         { src: '/shots/tnc-playback.webp', alt: 'TNC-weergave met backplot en programmaregels', cap: 'TNC-weergave: speel het programma af met backplot, DRO en bloklijst.' },
-        { src: '/shots/material.webp', alt: 'Materiaalkiezer met werkstofnummers en verspaanbaarheid', cap: 'Materiaal met werkstofnummer, dichtheid en kilo­prijs — de offerte rekent mee.' },
+        { src: '/shots/material.webp', alt: 'Materiaalkiezer met werkstofnummers en verspaanbaarheid', cap: 'Materiaal met werkstofnummer, dichtheid en kilo­prijs - de offerte rekent mee.' },
       ],
     },
     who: {
@@ -114,11 +114,11 @@ export const ui = {
     faq: {
       title: 'Vaak gevraagd',
       items: [
-        { q: 'Vervangt Chamfer mijn CAM-programmeur?', a: 'Nee. Chamfer doet het voorbereidende werk en het saaie werk — model, opspanning, standaardbewerkingen, programma en controle. De programmeur keurt goed, stuurt bij in Fusion en beslist wat er naar de machine gaat. 5-assig simultaan werk wordt nooit automatisch vrijgegeven.' },
+        { q: 'Vervangt Chamfer mijn CAM-programmeur?', a: 'Nee. Chamfer doet het voorbereidende werk en het saaie werk - model, opspanning, standaardbewerkingen, programma en controle. De programmeur keurt goed, stuurt bij in Fusion en beslist wat er naar de machine gaat. 5-assig simultaan werk wordt nooit automatisch vrijgegeven.' },
         { q: 'Welke besturingen worden ondersteund?', a: 'Heidenhain TNC 640 / 620 Klartext is de hoofdroute, inclusief PLANE SPATIAL voor 3+2. Daarnaast ISO G-code (G54, G81/G83/G84) voor frezen en ISO-draaicode met G50 vóór G96.' },
         { q: 'Heb ik een Fusion-licentie nodig?', a: 'Voor de volledige CAM-route wel: de add-in draait in jouw Fusion en gebruikt jouw gereedschapsbibliotheek en post. Zonder Fusion krijg je het STEP-model, de werktekening, de offerte en een basisprogramma met standaardcycli.' },
         { q: 'Hoe betrouwbaar zijn de maten?', a: 'Bij CAD-PDF’s komen de maten uit de vectoren van de tekening en worden ze op het raster gelegd; het 3D-model wordt gecontroleerd tegen ±0,01 mm. Onzekere waarden zijn gemarkeerd zodat je ze nakijkt vóór het model wordt vrijgegeven.' },
-        { q: 'Vervangt de NC-controle de simulatie op de machine?', a: 'Nee. Ze vangt de typische fouten vroeg op — verkeerde kant van een contour, te diepe verzinkingen, overgeslagen bewerkingen — maar je simuleert en controleert nulpunt, opspanning en gereedschapslengte altijd zelf.' },
+        { q: 'Vervangt de NC-controle de simulatie op de machine?', a: 'Nee. Ze vangt de typische fouten vroeg op - verkeerde kant van een contour, te diepe verzinkingen, overgeslagen bewerkingen - maar je simuleert en controleert nulpunt, opspanning en gereedschapslengte altijd zelf.' },
       ],
     },
     cta: {
@@ -128,7 +128,7 @@ export const ui = {
       docs: 'Begin met de documentatie',
     },
     footer: {
-      tagline: 'Van tekening tot eerste spaan — gemeten, gefreesd, gecontroleerd.',
+      tagline: 'Van tekening tot eerste spaan - gemeten, gefreesd, gecontroleerd.',
       product: 'Product',
       resources: 'Bronnen',
       tm: 'Heidenhain en TNC zijn merken van DR. JOHANNES HEIDENHAIN GmbH. Autodesk en Fusion zijn merken van Autodesk, Inc. Chamfer is een onafhankelijk product.',
@@ -160,7 +160,7 @@ export const ui = {
         {
           t: 'CAM & NC',
           items: [
-            ['7-staps werkplaatsstandaard', 'Vlakken, ruwen, nafrezen, centeren, boren, tappen, afbramen — met recepten per materiaal.'],
+            ['7-staps werkplaatsstandaard', 'Vlakken, ruwen, nafrezen, centeren, boren, tappen, afbramen - met recepten per materiaal.'],
             ['Fusion-add-in', 'Bouwt setups, ruwdeel en bewerkingen in jouw Fusion; live voortgang per bewerking.'],
             ['3+2 voor vrije vormen', 'Twee opspanningen, per richting adaptief ruwen, restmateriaal en steep & shallow.'],
             ['Heidenhain Klartext', 'RL/RR-contouren, cycli 200/207, PLANE SPATIAL, veiligheidskop.'],
@@ -234,7 +234,7 @@ export const ui = {
         {
           k: 'Machined',
           t: 'A complete CAM project, not a sketch of a program.',
-          d: 'Chamfer sets up the operations in Fusion in a fixed shop sequence — face, rough, finish, spot, drill, tap, deburr — with your tools and cutting data. Including 3+2 for free-form parts.',
+          d: 'Chamfer sets up the operations in Fusion in a fixed shop sequence - face, rough, finish, spot, drill, tap, deburr - with your tools and cutting data. Including 3+2 for free-form parts.',
         },
         {
           k: 'Proven',
@@ -247,12 +247,12 @@ export const ui = {
       eyebrow: 'How it works',
       title: 'Six steps. You sign off on every one.',
       steps: [
-        { t: 'Drawing in', d: 'Drop a PDF, screenshot, DXF or STEP into the workspace — or photograph an A4 sketch. A multi-page request for quote is split per part.' },
+        { t: 'Drawing in', d: 'Drop a PDF, screenshot, DXF or STEP into the workspace - or photograph an A4 sketch. A multi-page request for quote is split per part.' },
         { t: 'Check the numbers', d: 'Drawing and 3D model side by side. Uncertain values are flagged; change a number and the STEP model is rebuilt in about a second.' },
         { t: 'Model & drawing', d: 'A watertight B-Rep model (never a mesh) with CAM colours on its faces, an ISO detail drawing and a setup sheet with QR code.' },
-        { t: 'CAM in Fusion', d: 'The add-in builds the setup, the stock and every operation in your Fusion — with your tool library. You follow it live, operation by operation.' },
+        { t: 'CAM in Fusion', d: 'The add-in builds the setup, the stock and every operation in your Fusion - with your tool library. You follow it live, operation by operation.' },
         { t: 'Heidenhain program', d: 'Klartext with cutter compensation (RL/RR), drilling and tapping cycles and PLANE SPATIAL for 3+2. Rigid tapping feed is locked to speed × pitch.' },
-        { t: 'Check & release', d: 'The NC check sits at the top of the program. Play it back in the TNC view, look at the backplot and release it — or open the .f3d and adjust.' },
+        { t: 'Check & release', d: 'The NC check sits at the top of the program. Play it back in the TNC view, look at the backplot and release it - or open the .f3d and adjust.' },
       ],
     },
     nc: {
@@ -260,7 +260,7 @@ export const ui = {
       title: 'Programs a TNC machinist reads at a glance.',
       lead: 'No generic G-code behind a translation layer: Chamfer posts straight to Klartext, with the conventions you expect on a TNC 640.',
       bullets: [
-        'Contours with RL/RR — the control works with R + DR from your tool table.',
+        'Contours with RL/RR - the control works with R + DR from your tool table.',
         'Spot, drill and rigid tap as cycles (200, 207), tap drill checked against the thread table.',
         '3+2 with PLANE SPATIAL; simultaneous 5-axis stays behind a review gate.',
         'A safety header and the NC check result at the top of every program.',
@@ -274,7 +274,7 @@ export const ui = {
         { src: '/shots/flow.webp', alt: 'Process flow with drawing, 3D model and the steps to NC', cap: 'One screen per part: from drawing to program, with the next step always in view.' },
         { src: '/shots/fusion-live.webp', alt: 'Live progress of CAM generation in Fusion', cap: 'Fusion live: every operation with its tool, status and run time.' },
         { src: '/shots/tnc-playback.webp', alt: 'TNC view with backplot and program blocks', cap: 'TNC view: play the program back with backplot, DRO and block list.' },
-        { src: '/shots/material.webp', alt: 'Material picker with material numbers and machinability', cap: 'Materials with Werkstoff number, density and price per kilo — the quote follows.' },
+        { src: '/shots/material.webp', alt: 'Material picker with material numbers and machinability', cap: 'Materials with Werkstoff number, density and price per kilo - the quote follows.' },
       ],
     },
     who: {
@@ -300,11 +300,11 @@ export const ui = {
     faq: {
       title: 'Frequently asked',
       items: [
-        { q: 'Does Chamfer replace my CAM programmer?', a: 'No. Chamfer does the preparation and the tedious work — model, setup, standard operations, program and check. The programmer signs off, adjusts in Fusion and decides what goes to the machine. Simultaneous 5-axis work is never released automatically.' },
+        { q: 'Does Chamfer replace my CAM programmer?', a: 'No. Chamfer does the preparation and the tedious work - model, setup, standard operations, program and check. The programmer signs off, adjusts in Fusion and decides what goes to the machine. Simultaneous 5-axis work is never released automatically.' },
         { q: 'Which controls are supported?', a: 'Heidenhain TNC 640 / 620 Klartext is the main route, including PLANE SPATIAL for 3+2. There is also ISO G-code (G54, G81/G83/G84) for milling and ISO turning code with G50 before G96.' },
         { q: 'Do I need a Fusion licence?', a: 'For the full CAM route, yes: the add-in runs inside your Fusion and uses your tool library and post. Without Fusion you get the STEP model, the detail drawing, the quote and a basic program with standard cycles.' },
         { q: 'How reliable are the dimensions?', a: 'For CAD PDFs the dimensions come from the drawing’s vectors and are snapped to its grid; the 3D model is checked to ±0.01 mm. Uncertain values are flagged so you review them before the model is released.' },
-        { q: 'Does the NC check replace simulation on the machine?', a: 'No. It catches the typical mistakes early — wrong side of a contour, countersinks too deep, skipped operations — but you always simulate and check datum, clamping and tool length yourself.' },
+        { q: 'Does the NC check replace simulation on the machine?', a: 'No. It catches the typical mistakes early - wrong side of a contour, countersinks too deep, skipped operations - but you always simulate and check datum, clamping and tool length yourself.' },
       ],
     },
     cta: {
@@ -314,7 +314,7 @@ export const ui = {
       docs: 'Start with the docs',
     },
     footer: {
-      tagline: 'From drawing to first chip — measured, machined, proven.',
+      tagline: 'From drawing to first chip - measured, machined, proven.',
       product: 'Product',
       resources: 'Resources',
       tm: 'Heidenhain and TNC are trademarks of DR. JOHANNES HEIDENHAIN GmbH. Autodesk and Fusion are trademarks of Autodesk, Inc. Chamfer is an independent product.',
@@ -346,7 +346,7 @@ export const ui = {
         {
           t: 'CAM & NC',
           items: [
-            ['7-step shop standard', 'Face, rough, finish, spot, drill, tap, deburr — with recipes per material.'],
+            ['7-step shop standard', 'Face, rough, finish, spot, drill, tap, deburr - with recipes per material.'],
             ['Fusion add-in', 'Builds setups, stock and operations in your Fusion; live progress per operation.'],
             ['3+2 for free-form parts', 'Two setups, per direction adaptive roughing, rest machining and steep & shallow.'],
             ['Heidenhain Klartext', 'RL/RR contours, cycles 200/207, PLANE SPATIAL, safety header.'],

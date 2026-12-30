@@ -1,4 +1,4 @@
-# Version 2.5 Specification — Self-Learning Feedback Loop, Parametric Workshop Templates & Interactive 2D Sketchpad
+# Version 2.5 Specification - Self-Learning Feedback Loop, Parametric Workshop Templates & Interactive 2D Sketchpad
 
 > **Prerequisite specs:** `ARCHITECTURE.md` (v1.0), `DRAWING_ENGINE_SPEC.md` (v1.1), `SPEC_V1_5_CAM_SHOPFLOOR.md` (v1.5), and `SPEC_V2_0_MULTISIDE_FIXTURING.md` (v2.0)
 >
@@ -8,7 +8,7 @@
 
 ```text
 Read ARCHITECTURE.md, DRAWING_ENGINE_SPEC.md, SPEC_V1_5_CAM_SHOPFLOOR.md, SPEC_V2_0_MULTISIDE_FIXTURING.md, and SPEC_V2_5_SELFLEARNING_TEMPLATES.md in full before writing code.
-Implement Version 2.5 strictly respecting local-first execution (no external vector databases or cloud fine-tuning pipelines), strict safety boundaries (AST-only math evaluation for parametric templates — NEVER Python eval()), and full compatibility with PartSpec v2.0.
+Implement Version 2.5 strictly respecting local-first execution (no external vector databases or cloud fine-tuning pipelines), strict safety boundaries (AST-only math evaluation for parametric templates - NEVER Python eval()), and full compatibility with PartSpec v2.0.
 Work in the parallel streams defined in Section 6. Every backend module MUST include deterministic pytest coverage and every frontend interaction MUST preserve fast (< 1 s) deterministic STEP rebuilds.
 ```
 
@@ -16,11 +16,11 @@ Work in the parallel streams defined in Section 6. Every backend module MUST inc
 
 ## 1. Non-Negotiable v2.5 Principles
 
-1. **No Black-Box Fine-Tuning — Measurable Prompt & Few-Shot Iteration:** Never introduce opaque model fine-tuning pipelines. Accuracy improvements MUST happen through versioned prompts, deterministic Golden Dataset regression testing, and bounded few-shot hint retrieval whose impact is proven via A/B benchmark scores.
-2. **Zero External Infra Overhead:** Keep the workstation stack lightweight. Few-shot retrieval uses SQLite metadata + FTS5 scoring—never introduce Qdrant, Milvus, Pinecone, or Redis.
+1. **No Black-Box Fine-Tuning - Measurable Prompt & Few-Shot Iteration:** Never introduce opaque model fine-tuning pipelines. Accuracy improvements MUST happen through versioned prompts, deterministic Golden Dataset regression testing, and bounded few-shot hint retrieval whose impact is proven via A/B benchmark scores.
+2. **Zero External Infra Overhead:** Keep the workstation stack lightweight. Few-shot retrieval uses SQLite metadata + FTS5 scoring-never introduce Qdrant, Milvus, Pinecone, or Redis.
 3. **Strict Expression Sandboxing for Templates:** Parametric template formulas MUST be evaluated with a whitelist-only Python AST evaluator supporting basic arithmetic and trigonometry (`+`, `-`, `*`, `/`, `min`, `max`, `round`, `sin`, `cos`, `pi`, `sqrt`). **NEVER** call Python `eval()` or `exec()` on template expressions.
 4. **Zero-AI Fast Path for Templates & Sketchpad:** Instantiating a parametric template or editing geometry in the 2D Sketchpad compiles `PartSpec v2.0` $\to$ `model.step` + `preview.glb` + `drawing.pdf` purely deterministically with zero DeepSeek API calls.
-5. **Single Source of Truth in UI:** The 2D SVG Sketchpad (`Sketchpad2D.tsx`) and tabular `FeatureEditor.tsx` MUST bind to the exact same React state tree (`PartSpec v2.0`) with a shared Undo/Redo history stack—never maintain a separate duplicate CAD state in the canvas.
+5. **Single Source of Truth in UI:** The 2D SVG Sketchpad (`Sketchpad2D.tsx`) and tabular `FeatureEditor.tsx` MUST bind to the exact same React state tree (`PartSpec v2.0`) with a shared Undo/Redo history stack-never maintain a separate duplicate CAD state in the canvas.
 
 ---
 
@@ -50,13 +50,13 @@ Improves `deepseek-flash` extraction accuracy on tricky workshop drawings withou
 * **Retrieval Strategy (Zero Vector DB):**
   1. After Stage 1 (`pdf_parser.py`) extracts PyMuPDF text spans and drawing metadata (e.g., detected symbols `M6`/`M8`, `H7`, `⌴`, `45°`, `ISO 2768`, `input_source`), compute a lightweight feature-tag signature (`tags: set[str]`).
   2. Query `data/golden_dataset/index.json` (and SQLite FTS5) for promoted golden cases sharing the highest Jaccard tag overlap and having a verified `operator_lesson` + compact JSON diff (`ai_mistake` $\to$ `verified_fix`).
-  3. Select top $k$ examples ($k \le 3$, configurable via `FEW_SHOT_MAX_EXAMPLES=2`) strictly capped at `FEW_SHOT_MAX_TOKENS=1200` (text-only compact diff snippets — never attach extra golden images that would waste vision resolution).
+  3. Select top $k$ examples ($k \le 3$, configurable via `FEW_SHOT_MAX_EXAMPLES=2`) strictly capped at `FEW_SHOT_MAX_TOKENS=1200` (text-only compact diff snippets - never attach extra golden images that would waste vision resolution).
 * **Prompt Injection Format:** Append a structured `## Known Workshop Pitfalls (Verified Corrections)` block showing concrete `(Wrong AI Reading -> Verified Operator Reading + Reason)` pairs.
 * **Safe A/B Toggle:** Controlled via `.env` (`ENABLE_FEW_SHOT_HINTS=true`) and per-benchmark CLI flag (`--few-shot on|off`) so `roundtrip_bench.py` proves net accuracy gain before enabling globally.
 
 ### 2.3 Parametric Workshop Template Library (`template_engine.py`)
 
-Allows machinists and engineers to generate recurring CNC parts in 15 seconds by filling 4–8 parameters—no PDF, no sketch, no AI latency.
+Allows machinists and engineers to generate recurring CNC parts in 15 seconds by filling 4–8 parameters-no PDF, no sketch, no AI latency.
 
 * **Template Storage (`data/templates/*.json`):** Each template is a versioned JSON file declaring:
   * Typed input parameters (`number`, `integer`, `enum`, `boolean`) with `min`, `max`, `step`, `default`, and `unit`.
@@ -69,11 +69,11 @@ Allows machinists and engineers to generate recurring CNC parts in 15 seconds by
       * `grid_pattern`: Generates $N_x \times N_y$ features centered at $(c_x, c_y)$ with pitch $(p_x, p_y)$.
       * `mirror_pattern`: Mirrors features across X and/or Y symmetry axes.
 * **5 Built-In Starter Templates (shipped in `data/templates/builtin/`):**
-  1. `adapter_plate_rect.json` — Rectangular adapter plate with corner mounting grid, central circular bore (`H7` optional), and edge chamfers.
-  2. `flange_bolt_circle.json` — Circular or square flange with center bore, boss/step, and $N$-hole polar bolt circle (through or counterbored).
-  3. `bearing_pillow_block.json` — Bearing housing block with precision `H7` bore, split/base mounting holes (multi-sided v2.0 `bottom` + `front`), and relief pockets.
-  4. `spacer_bushing.json` — Cylindrical or hex-flat spacer bushing with center bore and chamfered ends.
-  5. `fixture_subplate.json` — Modular workshop fixture subplate with configurable M8/M10 tapped grid + dowel pin (`H7`) pattern.
+  1. `adapter_plate_rect.json` - Rectangular adapter plate with corner mounting grid, central circular bore (`H7` optional), and edge chamfers.
+  2. `flange_bolt_circle.json` - Circular or square flange with center bore, boss/step, and $N$-hole polar bolt circle (through or counterbored).
+  3. `bearing_pillow_block.json` - Bearing housing block with precision `H7` bore, split/base mounting holes (multi-sided v2.0 `bottom` + `front`), and relief pockets.
+  4. `spacer_bushing.json` - Cylindrical or hex-flat spacer bushing with center bore and chamfered ends.
+  5. `fixture_subplate.json` - Modular workshop fixture subplate with configurable M8/M10 tapped grid + dowel pin (`H7`) pattern.
 * **"Save Current Job as Template" Flow:** Operators can convert any completed job into a reusable user template (`POST /api/templates/from-job/{job_id}`), exposing selected `stock` and `feature` dimensions as editable parameters.
 
 ### 2.4 Interactive 2D SVG Sketchpad inside the Spec Editor (`Sketchpad2D.tsx`)
@@ -281,19 +281,19 @@ FEW_SHOT_MAX_TOKENS=1200
 
 ## 6. Parallel Work Breakdown for Coding Agents (v2.5)
 
-### Agent A — Feedback Analytics, Golden Dataset & Few-Shot Retriever
+### Agent A - Feedback Analytics, Golden Dataset & Few-Shot Retriever
 * **Scope:** `schemas/feedback.py`, `services/feedback_analytics.py`, `services/golden_dataset.py`, `services/few_shot_retriever.py`, `api/feedback.py`, `deepseek_client.py` few-shot hook, `roundtrip_bench.py` (`--include-golden` & `--few-shot`), `tests/test_feedback_analytics.py`, `tests/test_few_shot.py`.
 * **Definition of Done:** Aggregates seeded `spec_corrections` into accurate per-feature metrics, promotes a correction cleanly into `data/golden_dataset/`, retrieves bounded few-shot hints matching detected tags without exceeding `FEW_SHOT_MAX_TOKENS`, and runs an A/B Golden Dataset benchmark comparing few-shot ON vs. OFF.
 
-### Agent B — Safe AST Evaluator & Parametric Template Library
+### Agent B - Safe AST Evaluator & Parametric Template Library
 * **Scope:** `services/safe_expr.py`, `services/template_engine.py`, `schemas/template.py`, `api/templates.py`, all 5 starter templates in `data/templates/builtin/`, `tests/test_safe_expr.py`, `tests/test_template_engine.py`.
 * **Definition of Done:** `safe_expr.py` passes injection security tests (rejects `__import__`, attribute access, lambdas, oversized loops). All 5 built-in templates evaluate constraints, expand polar/grid patterns, and compile deterministically into valid manifold AP214 `.step` + EN ISO `drawing.pdf` files in under 2 seconds with zero LLM calls.
 
-### Agent C — Interactive 2D SVG Sketchpad (`Sketchpad2D.tsx`)
+### Agent C - Interactive 2D SVG Sketchpad (`Sketchpad2D.tsx`)
 * **Scope:** `frontend/src/components/Sketchpad2D.tsx`, `SketchpadToolbar.tsx`, `BoltCircleModal.tsx`, `POST /api/jobs/blank` wiring, bidirectional selection with `FeatureEditor.tsx`, Undo/Redo state store.
 * **Definition of Done:** Operators can start a blank part, switch between 6 faces, add holes/pockets/slots/bolt-circles, snap-drag coordinates on a 1 mm grid, undo/redo edits, see live DFM/confidence halos, and trigger debounced `< 1 s` 3D STEP/GLB rebuilds seamlessly.
 
-### Agent D — Templates Gallery & Accuracy Dashboard UI
+### Agent D - Templates Gallery & Accuracy Dashboard UI
 * **Scope:** `frontend/src/pages/TemplatesPage.tsx`, `frontend/src/pages/AccuracyDashboardPage.tsx`, `"Save as Template"` modal in Job view.
 * **Definition of Done:** Users can browse templates, adjust parameters with real-time constraint error feedback and live 2D preview before instantiating a full STEP/ISO-drawing job. Supervisors can inspect per-feature AI accuracy trends, switch active prompt versions, and promote operator corrections to the Golden Dataset in 1 click.
 

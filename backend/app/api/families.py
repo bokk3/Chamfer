@@ -212,7 +212,7 @@ async def build_family_part(
     store = _store(request)
     params = _parse_family_params(fam.family_id, body)
 
-    # HARD CONSTRAINT 2: INVARIANTS FIRST — reject with HTTP 422 BEFORE creating a job or touching OCCT
+    # HARD CONSTRAINT 2: INVARIANTS FIRST - reject with HTTP 422 BEFORE creating a job or touching OCCT
     inv = fam.validate_invariants(params)
     if not inv.is_valid:
         raise HTTPException(

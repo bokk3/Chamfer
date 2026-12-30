@@ -1,7 +1,7 @@
-# Antigravity Agent Handoff Specification — Mid-v2.5 Continuation
+# Antigravity Agent Handoff Specification - Mid-v2.5 Continuation
 
 > **Handoff Context:** Previous development (v1.0 → v2.0 + roughly half of v2.5) was completed by Claude. We are transitioning to a fresh **Antigravity** agent for a **2-day sprint** inside the existing repository.
-> **Primary Mission:** Audit the exact current state of the repo first, complete and verify all remaining **v2.5** deliverables without breaking v1.0–v2.0, pass the v2.5 release gate, and—only if v2.5 is 100% green—start **v3.0** cleanly.
+> **Primary Mission:** Audit the exact current state of the repo first, complete and verify all remaining **v2.5** deliverables without breaking v1.0–v2.0, pass the v2.5 release gate, and start **v3.0** only if v2.5 is 100% green.
 
 ## 0. Copy-Paste Kickoff Prompt for Antigravity
 
@@ -12,13 +12,13 @@ You are taking over an active CNC PDF-to-STEP web application repository mid-mil
 
 Before modifying ANY code, read HANDOFF_ANTIGRAVITY_V2_5.md and SPEC_V2_5_SELFLEARNING_TEMPLATES.md in full, and execute Phase 0 (Repo Reconnaissance & Gap Audit) from HANDOFF_ANTIGRAVITY_V2_5.md.
 
-Your first response MUST be a concise Gap Audit Table showing every v2.5 backend service, API router, test file, data config, and frontend page/component marked as DONE / PARTIAL / MISSING / BROKEN based on actual files and test results—NOT assumptions.
+Your first response MUST be a concise Gap Audit Table showing every v2.5 backend service, API router, test file, data config, and frontend page/component marked as DONE / PARTIAL / MISSING / BROKEN based on actual files and test results. Avoid assumptions.
 
 Strict non-negotiable rules:
 1. Do NOT rewrite or break working v1.0–v2.0 functionality. Keep all existing pytest suites green.
 2. All 3D CAD geometry is native B-Rep via build123d (Open CASCADE). Never introduce mesh-to-STEP shortcuts.
 3. PartSpec v2.0 is the single source of truth across backend and frontend.
-4. Parametric template formulas MUST use a whitelist-only Python AST evaluator (safe_expr.py) — NEVER Python eval() or exec().
+4. Parametric template formulas MUST use a whitelist-only Python AST evaluator (safe_expr.py) - NEVER Python eval() or exec().
 5. Local-first only: FastAPI binds to 127.0.0.1:8000 behind Tailscale; SQLite + local disk only (no Redis, Docker, or external vector DBs).
 6. Make small, clean, well-tested git commits and update HANDOFF_STATUS.md at the end of each completed stream so we can smoothly hand back after 2 days.
 
@@ -43,15 +43,15 @@ This is a local-first Python + React/TypeScript web application running behind *
 
 ### Core Technical Invariants (Never Violate)
 
-* **Backend:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, `aiosqlite`, `build123d` (OCCT/OCP), `PyMuPDF`, OpenAI SDK pointed at `https://api.deepseek.com` (`deepseek-flash` for vision; `deepseek-v4-pro` for text-only complex fallback—legacy `deepseek-chat`/`deepseek-reasoner` are retired).
+* **Backend:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, `aiosqlite`, `build123d` (OCCT/OCP), `PyMuPDF`, OpenAI SDK pointed at `https://api.deepseek.com` (`deepseek-flash` for vision; `deepseek-v4-pro` for text-only complex fallback. Legacy `deepseek-chat`/`deepseek-reasoner` are retired).
 
 * **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, `@react-three/fiber`, `@react-three/drei`, `pdfjs-dist`.
 
 * **Zero-AI Fast Paths:** Parametric template instantiation, 2D Sketchpad edits, `PATCH /api/jobs/{job_id}/spec`, and DXF/STEP uploads MUST compile deterministically in `< 2 s` with zero LLM calls.
 
-* **Single UI State Tree:** `Sketchpad2D.tsx` and `FeatureEditor.tsx` MUST share the same `PartSpec v2.0` React state and Undo/Redo stack—no forked canvas state.
+* **Single UI State Tree:** `Sketchpad2D.tsx` and `FeatureEditor.tsx` MUST share the same `PartSpec v2.0` React state and Undo/Redo stack. Keep one canvas state.
 
-## 2. Phase 0 — Mandatory Repo Reconnaissance & Gap Audit
+## 2. Phase 0 - Mandatory Repo Reconnaissance & Gap Audit
 
 **Run these checks before writing a single line of code:**
 
@@ -64,7 +64,7 @@ This is a local-first Python + React/TypeScript web application running behind *
    
    ```
 
-   *(Check for uncommitted or half-finished Claude edits before starting new changes. If working tree is dirty and half-broken, snapshot or inspect diffs carefully—do not blindly discard useful work.)*
+   *(Check for uncommitted or half-finished Claude edits before starting new changes. If working tree is dirty and half-broken, snapshot or inspect diffs carefully. Do not blindly discard useful work.)*
 
 2. **Run Existing Backend Tests:**
 
@@ -99,7 +99,7 @@ This is a local-first Python + React/TypeScript web application running behind *
 
 Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` and complete anything marked `PARTIAL`, `MISSING`, or `BROKEN`:
 
-### Stream A — Feedback Analytics, Golden Dataset & Few-Shot Retriever
+### Stream A - Feedback Analytics, Golden Dataset & Few-Shot Retriever
 
 * \[ \] `backend/app/schemas/feedback.py` (`AccuracyDashboard`, `GoldenCase`, `PromptVersion`)
 
@@ -109,7 +109,7 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 * \[ \] `backend/app/services/golden_dataset.py` (promote correction → copies PDF/sketch + mistaken spec + verified spec + `operator_lesson` to `data/golden_dataset/<case_id>/` and updates `index.json`)
 
-* \[ \] `backend/app/services/few_shot_retriever.py` (tag/Jaccard + SQLite FTS5 matching, strictly capped by `FEW_SHOT_MAX_EXAMPLES=2` and `FEW_SHOT_MAX_TOKENS=1200`, text-only compact diffs—no extra images)
+* \[ \] `backend/app/services/few_shot_retriever.py` (tag/Jaccard + SQLite FTS5 matching, strictly capped by `FEW_SHOT_MAX_EXAMPLES=2` and `FEW_SHOT_MAX_TOKENS=1200`, text-only compact diffs without extra images)
 
 * \[ \] `backend/app/api/feedback.py` mounted in `main.py` (`GET /api/feedback/dashboard`, `GET /api/feedback/corrections`, `POST /api/feedback/{correction_id}/promote`, `GET /api/prompts`, `POST /api/prompts/{version}/activate`, `POST /api/benchmarks/run-golden`)
 
@@ -117,9 +117,9 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 * \[ \] Tests: `backend/tests/test_feedback_analytics.py` and `backend/tests/test_few_shot.py` passing
 
-### Stream B — Safe AST Evaluator & Parametric Workshop Templates
+### Stream B - Safe AST Evaluator & Parametric Workshop Templates
 
-* \[ \] `backend/app/services/safe_expr.py` — **CRITICAL SECURITY CHECK:** Verify whitelist-only Python AST evaluator (`+`, `-`, `*`, `/`, comparisons, `min`, `max`, `round`, `sin`, `cos`, `pi`, `sqrt`, `int`, `str`, conditional expressions). If any `eval()` or `exec()` exists anywhere in template code, replace it immediately.
+* \[ \] `backend/app/services/safe_expr.py` - **CRITICAL SECURITY CHECK:** Verify whitelist-only Python AST evaluator (`+`, `-`, `*`, `/`, comparisons, `min`, `max`, `round`, `sin`, `cos`, `pi`, `sqrt`, `int`, `str`, conditional expressions). If any `eval()` or `exec()` exists anywhere in template code, replace it immediately.
 
 * \[ \] `backend/app/schemas/template.py` (`TemplateDefinition`, `TemplateInstantiateRequest`)
 
@@ -143,13 +143,13 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 * \[ \] Tests: `backend/tests/test_safe_expr.py` (blocks `__import__`, attribute access, lambdas, DoS expressions) and `backend/tests/test_template_engine.py` (all 5 built-in templates compile to valid manifold AP214 `.step` + EN ISO `drawing.pdf` with zero AI calls)
 
-### Stream C — Interactive 2D SVG Sketchpad (`Sketchpad2D.tsx`)
+### Stream C - Interactive 2D SVG Sketchpad (`Sketchpad2D.tsx`)
 
-* \[ \] `frontend/src/components/Sketchpad2D.tsx` — pan/zoom SVG board, mm grid + ruler ticks, datum `(0,0)` crosshair, bidirectional selection with `FeatureEditor.tsx`
+* \[ \] `frontend/src/components/Sketchpad2D.tsx` - pan/zoom SVG board, mm grid + ruler ticks, datum `(0,0)` crosshair, bidirectional selection with `FeatureEditor.tsx`
 
-* \[ \] `frontend/src/components/SketchpadToolbar.tsx` — 6-face + `tilted_plane` switcher (opposing-face features rendered as dashed hidden outlines), snap grid (`0.5 / 1.0 / 5.0 mm` + centerline snap), quick-add palette (`+ Hole`, `+ Bolt Circle`, `+ Rect Pocket`, `+ Circular Pocket`, `+ Slot`, `+ Boss`), Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`, 50 snapshots)
+* \[ \] `frontend/src/components/SketchpadToolbar.tsx` - 6-face + `tilted_plane` switcher (opposing-face features rendered as dashed hidden outlines), snap grid (`0.5 / 1.0 / 5.0 mm` + centerline snap), quick-add palette (`+ Hole`, `+ Bolt Circle`, `+ Rect Pocket`, `+ Circular Pocket`, `+ Slot`, `+ Boss`), Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`, 50 snapshots)
 
-* \[ \] `frontend/src/components/BoltCircleModal.tsx` — quick polar pattern modal inside Sketchpad
+* \[ \] `frontend/src/components/BoltCircleModal.tsx` - quick polar pattern modal inside Sketchpad
 
 * \[ \] Direct manipulation: drag center handles with live datum dimension callouts, resize pockets/slots/stock, double-click label to type exact mm
 
@@ -157,13 +157,13 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 * \[ \] Debounced (`600 ms`) Auto-Rebuild toggle + manual `"Herbereken STEP"` button calling `PATCH /api/jobs/{job_id}/spec`
 
-### Stream D — Templates Gallery & Accuracy Dashboard UI
+### Stream D - Templates Gallery & Accuracy Dashboard UI
 
-* \[ \] `frontend/src/pages/TemplatesPage.tsx` — gallery of built-in & custom templates, typed parameter form with live constraint error feedback, live 2D preview (`/preview`), one-click `"Genereer STEP & Tekening"` (`/instantiate`)
+* \[ \] `frontend/src/pages/TemplatesPage.tsx` - gallery of built-in & custom templates, typed parameter form with live constraint error feedback, live 2D preview (`/preview`), one-click `"Genereer STEP & Tekening"` (`/instantiate`)
 
 * \[ \] `"Save as Template"` modal wired into the Job view (`POST /api/templates/from-job/{job_id}`)
 
-* \[ \] `frontend/src/pages/AccuracyDashboardPage.tsx` — per-feature accuracy breakdown, untouched-pass rate, prompt version switcher, one-click `"Promote to Golden Dataset"` with `operator_lesson` input
+* \[ \] `frontend/src/pages/AccuracyDashboardPage.tsx` - per-feature accuracy breakdown, untouched-pass rate, prompt version switcher, one-click `"Promote to Golden Dataset"` with `operator_lesson` input
 
 * \[ \] `"Nieuw leeg onderdeel (2D Schetsbord)"` entry point calling `POST /api/jobs/blank`
 
@@ -171,7 +171,7 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 ## 4. Recommended 2-Day Sprint Execution Plan
 
-### Day 1 — Audit, Complete Backend + Frontend v2.5
+### Day 1 - Audit, Complete Backend + Frontend v2.5
 
 1. Run Phase 0 audit and fix any half-wired files or broken tests left from the previous session.
 
@@ -179,7 +179,7 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 3. Finish remaining Frontend items (Streams C & D) and ensure `npm run build` + `tsc --noEmit` succeed with zero errors.
 
-### Day 2 — End-to-End v2.5 Gate + Optional v3.0 Kickoff
+### Day 2 - End-to-End v2.5 Gate + Optional v3.0 Kickoff
 
 1. Run the **v2.5 Release Acceptance Gate** (verify all 5 items in Section 5 below end-to-end against a running local server on `127.0.0.1:8000`).
 
@@ -187,9 +187,9 @@ Cross-reference every item below against `SPEC_V2_5_SELFLEARNING_TEMPLATES.md` a
 
 3. **Only if v2.5 is 100% verified and green**, begin **v3.0** (`SPEC_V3_0_CNC_BRIDGE_QC_ERP.md`) in order of highest standalone value:
 
-   * **Priority 1:** `backend/app/services/iso286.py` + `tests/test_iso286.py` (pure Python EN ISO 286-1/-2 calculator — completely self-contained and easy to verify).
+   * **Priority 1:** `backend/app/services/iso286.py` + `tests/test_iso286.py` (pure Python EN ISO 286-1/-2 calculator - completely self-contained and easy to verify).
 
-   * **Priority 2:** `data/machine_profiles.json` + `nc_planner.py` + `nc_generator.py` + `heidenhain_tnc.h.j2` / `iso_gcode.nc.j2` + `tests/test_nc_*.py` (100% deterministic Jinja2 NC skeletons—zero LLM).
+   * **Priority 2:** `data/machine_profiles.json` + `nc_planner.py` + `nc_generator.py` + `heidenhain_tnc.h.j2` / `iso_gcode.nc.j2` + `tests/test_nc_*.py` (100% deterministic Jinja2 NC skeletons without LLMs).
 
    * Do **not** leave half-built v3.0 UI or broken DB migrations uncommitted at the end of Day 2.
 

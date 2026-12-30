@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # =============================================================================
-# Stage 1 — Build React / Vite / Three.js Frontend SPA
+# Stage 1 - Build React / Vite / Three.js Frontend SPA
 # =============================================================================
 FROM node:22-slim AS frontend-builder
 
@@ -15,7 +15,7 @@ RUN npm run build
 
 
 # =============================================================================
-# Stage 2 — Install Python 3.12 Backend Dependencies (build123d / OCCT / etc.)
+# Stage 2 - Install Python 3.12 Backend Dependencies (build123d / OCCT / etc.)
 # =============================================================================
 FROM python:3.12-slim-bookworm AS backend-builder
 
@@ -33,7 +33,7 @@ RUN uv venv /app/backend/.venv \
 
 
 # =============================================================================
-# Stage 3 — Lean Production Runtime Image
+# Stage 3 - Lean Production Runtime Image
 # =============================================================================
 FROM python:3.12-slim-bookworm AS runtime
 
@@ -41,7 +41,7 @@ ARG CHAMFER_VERSION=0.8.0
 
 LABEL org.opencontainers.image.title="Chamfer" \
       org.opencontainers.image.version="${CHAMFER_VERSION}" \
-      org.opencontainers.image.description="Local-first CAD, CAM, 3D-Print & Shopfloor QC platform — from drawing to first chip" \
+      org.opencontainers.image.description="Local-first CAD, CAM, 3D-Print & Shopfloor QC platform - from drawing to first chip" \
       org.opencontainers.image.source="https://github.com/bokk3/Chamfer" \
       org.opencontainers.image.url="https://github.com/bokk3/Chamfer" \
       org.opencontainers.image.vendor="Chamfer"

@@ -12,15 +12,15 @@ werkplaatspassingen (`H7`, `H8`, `G6`, `g6`, `h6`, `js6`, `k6`, `m6`, `p6`, …)
 
 ### Meetplan en meetsessie
 
-1. **Meetplan** — alle kritieke maten uit de PartSpec (en bij dual-input of draaiwerk ook de gekoppelde toleranties
+1. **Meetplan** - alle kritieke maten uit de PartSpec (en bij dual-input of draaiwerk ook de gekoppelde toleranties
    en rotatiematen), met nominale waarde, grenzen en aanbevolen meetmiddel (schuifmaat, driepuntsmicrometer,
    draadkaliber). Ook als PDF.
-2. **Meetsessie** — per serie of serienummer, met de naam van de meter.
-3. **Invoer op de tablet** — elk meetpunt krijgt meteen een status:
+2. **Meetsessie** - per serie of serienummer, met de naam van de meter.
+3. **Invoer op de tablet** - elk meetpunt krijgt meteen een status:
    - **OK** (groen): binnen tolerantie met marge;
    - **Grens** (amber): binnen tolerantie maar ≥ 85 % van de tolerantie benut;
    - **Afkeur** (rood): buiten tolerantie.
-4. **Meetrapport** — een ondertekenbaar A4-rapport met alle metingen, afwijkingen en het eindoordeel.
+4. **Meetrapport** - een ondertekenbaar A4-rapport met alle metingen, afwijkingen en het eindoordeel.
 
 ## Kiosk aan de machine
 

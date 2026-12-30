@@ -182,7 +182,7 @@ export default function Dfm3DOverlayPanel({ jobId, refreshKey = 0, onHighlightsC
                     </span>
                   ))
                 ) : (
-                  <span className="text-slate-500">—</span>
+                  <span className="text-slate-500">-</span>
                 )}
               </div>
               <div className="flex items-center gap-2 font-mono text-xs">

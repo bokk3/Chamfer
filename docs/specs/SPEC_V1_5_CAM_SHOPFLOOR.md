@@ -1,8 +1,8 @@
-# Version 1.5 Specification — CAM-Ready Output, Shopfloor Integration & Batch Intake
+# Version 1.5 Specification - CAM-Ready Output, Shopfloor Integration & Batch Intake
 
 > **Prerequisite specs:** `ARCHITECTURE.md` (v1.0) and `DRAWING_ENGINE_SPEC.md` (v1.1)
 >
-> **Release Goal:** Upgrade validated `PartSpec v1.1` outputs from "geometrically correct STEP files" into **shopfloor-ready CAM packages**—adding real workshop tool-library DFM checks, OCCT/XCAF STEP AP214 face color coding, automated raw-stock sizing + 1-page setup sheets, QR-linked tablet 3D inspection over Tailscale, multi-page PDF batch splitting, and silent operator-correction telemetry for v2.5.
+> **Release Goal:** Upgrade validated `PartSpec v1.1` outputs from "geometrically correct STEP files" into **shopfloor-ready CAM packages**-adding real workshop tool-library DFM checks, OCCT/XCAF STEP AP214 face color coding, automated raw-stock sizing + 1-page setup sheets, QR-linked tablet 3D inspection over Tailscale, multi-page PDF batch splitting, and silent operator-correction telemetry for v2.5.
 
 ## Agent Kickoff Prompt (Copy-Paste to Start v1.5 Implementation)
 
@@ -51,7 +51,7 @@ Replace generic geometric heuristics with validation against the workshop's actu
      d \le 2 \cdot R_p \quad \text{and} \quad L_{\text{flute}} \ge D_p
      $$
 
-     * If none exist, emit `ERROR` / `WARNING` with a concrete suggestion: find the smallest available endmill with $L_{\text{flute}} \ge D_p$ and report the exact required radius increase (e.g., *"Pocket `feat_pocket_1` (depth 32 mm, R3.0): no Ø6 endmill in magazine with flute length* $\ge$ *32 mm. Suggested fix: increase `corner_radius` to 4.0 mm for available `T04 — VHM Ø8 L38`."*).
+     * If none exist, emit `ERROR` / `WARNING` with a concrete suggestion: find the smallest available endmill with $L_{\text{flute}} \ge D_p$ and report the exact required radius increase (e.g., *"Pocket `feat_pocket_1` (depth 32 mm, R3.0): no Ø6 endmill in magazine with flute length* $\ge$ *32 mm. Suggested fix: increase `corner_radius` to 4.0 mm for available `T04 - VHM Ø8 L38`."*).
 
   2. **Hole & Thread Tool Match:** Verify a matching drill diameter (within $\pm 0.05\text{ mm}$), tap (`thread_spec`, e.g. `M6`, `M8`), or reamer (when `tolerance` matches tight ISO fits like `H7`) exists in `tools.json` with sufficient flute length.
 
@@ -131,7 +131,7 @@ Color-code critical manufacturing faces inside `model.step` so CAM software (Fus
 
 * **QR Code Generator (`qr_helper.py`):**
 
-  * Uses Python `qrcode` with pure SVG path output (`qrcode.image.svg.SvgPathImage`)—zero blurry raster bitmaps.
+  * Uses Python `qrcode` with pure SVG path output (`qrcode.image.svg.SvgPathImage`)-zero blurry raster bitmaps.
 
   * Target URL: `{PUBLIC_TAILSCALE_URL}/shopfloor/{job_id}` (fallback to relative warning badge if `PUBLIC_TAILSCALE_URL` is unset).
 
@@ -183,7 +183,7 @@ Customer RFQ packages frequently bundle 5–30 drawings into a single PDF.
 
   * Whenever an operator saves edits via `PATCH /api/jobs/{job_id}/spec` or clicks **"Mark Verified"**, compute a structured JSON diff (`changed_feature_types`, `field_diffs`, `was_modified`) and insert a row into `spec_corrections`.
 
-* **Minimal Read-Only Stats Endpoint (`GET /api/metrics/accuracy`):** Returns total verified jobs, untouched-pass rate, and correction counts per `feature.type`—ready for v2.5's golden-dataset exporter.
+* **Minimal Read-Only Stats Endpoint (`GET /api/metrics/accuracy`):** Returns total verified jobs, untouched-pass rate, and correction counts per `feature.type`-ready for v2.5's golden-dataset exporter.
 
 ## 3. Data Contracts & Configuration Schemas
 
@@ -360,25 +360,25 @@ ENABLE_XCAF_CAM_COLORS=true
 
 ## 6. Parallel Work Breakdown for Coding Agents (v1.5)
 
-### Agent A — Tool Library, DFM v2 & Stock Advisor
+### Agent A - Tool Library, DFM v2 & Stock Advisor
 
 * **Scope:** `schemas/tooling.py`, `services/tool_library.py`, `services/stock_catalog.py`, `api/tools.py`, `verifier.py` DFM v2 extension, `tests/test_tool_dfm.py`, `tests/test_stock_setup.py`.
 
 * **Definition of Done:** Loads default `tools.json` + `stock_catalog.json`, imports a sample Fusion 360 tool JSON cleanly, flags deep sharp pockets with concrete alternative tool suggestions from `tools.json`, computes raw blank + chip removal ratio, and passes all unit tests.
 
-### Agent B — OCCT XCAF STEP AP214 Color Exporter & GLB Sync
+### Agent B - OCCT XCAF STEP AP214 Color Exporter & GLB Sync
 
 * **Scope:** `services/step_xcaf_exporter.py`, `data/config/cam_colors.json`, `cad_compiler.py` integration, `tests/test_xcaf_colors.py`.
 
 * **Definition of Done:** Exports `Montageplaat_A12` with Royal Blue `M8` threaded bore faces and Signal Red `H7` faces in `model.step` (AP214) while preserving a single valid manifold `TopoDS_Solid`. Automated pytest re-reads `model.step` via `STEPCAFControl_Reader` and asserts the expected RGB face colors are present. Syncs matching colors into `preview.glb`.
 
-### Agent C — QR Helper, Setup Sheet PDF & Silent Telemetry
+### Agent C - QR Helper, Setup Sheet PDF & Silent Telemetry
 
 * **Scope:** `services/qr_helper.py`, `services/setup_sheet.py`, `iso_template.py` QR injection, `services/telemetry.py`, `db.py` (`spec_corrections` table), `api/metrics.py`.
 
 * **Definition of Done:** Generates a crisp 1-page A4 vector `setup_sheet.pdf` with datum triad iso render, stock blank box, tool table, critical tolerances, CAM color legend, and scannable vector QR pointing to `PUBLIC_TAILSCALE_URL/shopfloor/{job_id}`. Injects the same QR into `drawing.pdf`. Logs diffs on every `PATCH /spec`.
 
-### Agent D — Multi-Page PDF Batch Splitter & Frontend v1.5 Views
+### Agent D - Multi-Page PDF Batch Splitter & Frontend v1.5 Views
 
 * **Scope:** `services/pdf_splitter.py`, `api/batches.py`, `tests/test_pdf_splitter.py`, and frontend routes `ShopfloorView.tsx`, `BatchDashboard.tsx`, `ToolLibraryPage.tsx`, `ClippingControls.tsx`, `CamColorLegend.tsx`.
 

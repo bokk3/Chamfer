@@ -196,7 +196,7 @@ def validate_revolve_profile(
 
     area, volume = _polygon_area_and_revolved_volume(closed_loop)
     if area <= 1e-4:
-        errors.append("2D-doorsnede heeft oppervlakte 0 mm² — ongeldig omwentelingsprofiel.")
+        errors.append("2D-doorsnede heeft oppervlakte 0 mm² - ongeldig omwentelingsprofiel.")
 
     # 5. Raw bar-stock / tube sizing recommendation
     max_od_mm = round(2.0 * max_od_r, 3)

@@ -6,7 +6,7 @@ shadows, magnets on corners) BEFORE feeding into the PDF Vision pipeline:
 2. Automatic paper-sheet quadrilateral detection (LAB lightness segmentation + convex-hull quad
    approximation) and high-quality perspective de-warp (`cv2.warpPerspective`, `INTER_CUBIC`).
 3. Gentle color-preserving illumination normalization (CLAHE on LAB lightness channel) ONLY for
-   camera photos — clean digital CAD screenshots pass through completely untouched.
+   camera photos - clean digital CAD screenshots pass through completely untouched.
 """
 
 from __future__ import annotations

@@ -219,7 +219,7 @@ def compile_sop_execution_plan(
         ops.append(SOPOperation(op_index=len(ops) + 1, **kwargs))
 
     # =========================================================================
-    # STEP 1 — Vlakken van Z+1.0 tot Z0.0 in 1 vaste richting (one-way climb)
+    # STEP 1 - Vlakken van Z+1.0 tot Z0.0 in 1 vaste richting (one-way climb)
     # =========================================================================
     s1 = recipe.steps.face_mill
     top_allow, top_procs = _pmi_allowance(("top_face", "whole_part"))
@@ -235,7 +235,7 @@ def compile_sop_execution_plan(
     elif s1.enabled and s1_z_start > s1_z_end:
         t_face, ph = _pick_tool(tools, ("facemill", "endmill"), fallback_d=50.0, fallback_num=91)
         if ph:
-            warnings.append("Stap 1 (Vlakken): Geen vlakfrees in tools.json — placeholder T91 gebruikt.")
+            warnings.append("Stap 1 (Vlakken): Geen vlakfrees in tools.json - placeholder T91 gebruikt.")
         rpm, feed, plunge = _scale_speeds(t_face, mat_grp, feed_factor=1.0, max_rpm=max_machine_rpm)
         add_op(
             sop_step=1,
@@ -267,7 +267,7 @@ def compile_sop_execution_plan(
         skipped.append("Stap 1 (Vlakken): Uitgeschakeld of Z-overmaat is 0.")
 
     # =========================================================================
-    # STEP 2 & 3 — Omtrek wegfrezen (+0.2 overmaat) & nafrezen (0.0, lagere feed)
+    # STEP 2 & 3 - Omtrek wegfrezen (+0.2 overmaat) & nafrezen (0.0, lagere feed)
     # =========================================================================
     s2 = recipe.steps.outer_perimeter_rough
     s3 = recipe.steps.outer_perimeter_finish
@@ -276,7 +276,7 @@ def compile_sop_execution_plan(
     elif safe_depth_abs <= 0.5:
         warnings.append(
             f"Stap 2 & 3 (Omtrek): Veilige klem-diepte ({safe_depth_abs:.2f} mm) te klein bij "
-            f"klemhoogte {active_clamp} mm + marge {clamp_margin} mm — omtrek overgeslagen op Op {setup_index}."
+            f"klemhoogte {active_clamp} mm + marge {clamp_margin} mm - omtrek overgeslagen op Op {setup_index}."
         )
         skipped.append("Stap 2 & 3 (Omtrek): Overgeslagen wegens klemhoogte-veiligheid.")
     else:
@@ -288,7 +288,7 @@ def compile_sop_execution_plan(
 
         t_perim_r, ph_r = _pick_tool(tools, ("endmill",), max_d=16.0, fallback_d=12.0, fallback_num=92)
         if ph_r:
-            warnings.append("Stap 2 (Omtrek Ruw): Geen vingerfrees <= Ø16 in tools.json — placeholder T92.")
+            warnings.append("Stap 2 (Omtrek Ruw): Geen vingerfrees <= Ø16 in tools.json - placeholder T92.")
 
         if s2.enabled:
             rpm_r, feed_r, plunge_r = _scale_speeds(
@@ -352,7 +352,7 @@ def compile_sop_execution_plan(
             )
 
     # =========================================================================
-    # STEP 4 — Contouren wegfrezen met (+0.2) en zonder (0.0) overmaat
+    # STEP 4 - Contouren wegfrezen met (+0.2) en zonder (0.0) overmaat
     # =========================================================================
     s4 = recipe.steps.contours_rough_finish
     # v6.1: islands (contour mode=island) and open steps are "contour" work; a contour POCKET is a pocket (step 5)
@@ -444,7 +444,7 @@ def compile_sop_execution_plan(
         skipped.append("Stap 4 (Contouren): Geen open contouren/schouders/eilanden in PartSpec.")
 
     # =========================================================================
-    # STEP 5 — Kamers uitfrezen met (+0.2) en zonder (0.0) overmaat
+    # STEP 5 - Kamers uitfrezen met (+0.2) en zonder (0.0) overmaat
     # =========================================================================
     s5 = recipe.steps.pockets_rough_finish
     pocket_feats = [f for f in features if str(f.get("type", "")) in ("pocket_rect", "pocket_circle", "pocket_polygon", "slot", "profile_groove")
@@ -453,7 +453,7 @@ def compile_sop_execution_plan(
         sec = str(gf.get("section_type", "rectangular"))
         if sec in ("t_slot", "dovetail"):
             warnings.append(
-                f"Stap 5 (Groef {gf.get('id')} · {sec}): Vereist 2-staps bewerking — eerst rechte voorfrees-sleuf "
+                f"Stap 5 (Groef {gf.get('id')} · {sec}): Vereist 2-staps bewerking - eerst rechte voorfrees-sleuf "
                 f"(breedte {gf.get('width')} mm), daarna T-frees of zwaluwstaartfrees op einddiepte {gf.get('depth')} mm."
             )
     pocket_feats += [{**h, "type": "pocket_circle", "milled_hole": True} for h in milled_holes]
@@ -554,7 +554,7 @@ def compile_sop_execution_plan(
         skipped.append("Stap 5 (Kamers): Geen pockets of sleuven in PartSpec.")
 
     # =========================================================================
-    # STEP 6 — Boorpunten centreren, boren, en optioneel ruimen / tappen
+    # STEP 6 - Boorpunten centreren, boren, en optioneel ruimen / tappen
     # =========================================================================
     s6 = recipe.steps.hole_sequence
     hole_feats = [f for f in features if str(f.get("type", "")) == "hole" and str(f.get("id")) not in milled_ids]
@@ -616,7 +616,7 @@ def compile_sop_execution_plan(
         for d_drill, grp in sorted(drill_groups.items()):
             t_dr, ph_dr = _pick_tool(tools, ("drill",), exact_d=d_drill, fallback_d=d_drill, fallback_num=98)
             if ph_dr:
-                warnings.append(f"Stap 6B (Boren Ø{d_drill:g}): Geen exacte boor in tools.json — placeholder gebruikt.")
+                warnings.append(f"Stap 6B (Boren Ø{d_drill:g}): Geen exacte boor in tools.json - placeholder gebruikt.")
             rpm_dr, _, plunge_dr = _scale_speeds(t_dr, mat_grp, feed_factor=0.8, max_rpm=max_machine_rpm)
             max_depth = max(
                 (part_z + 2.0) if h.get("through_all") else abs(float(h.get("depth") or part_z))
@@ -744,11 +744,11 @@ def compile_sop_execution_plan(
         skipped.append("Stap 6 (Gaten): Geen boorgaten in PartSpec.")
 
     # =========================================================================
-    # STEP 7 — Alles chamferen (verplichte puntvrijloop & wandbotsingscheck)
+    # STEP 7 - Alles chamferen (verplichte puntvrijloop & wandbotsingscheck)
     # =========================================================================
     s7 = recipe.steps.chamfer_all
     if rework_blank:
-        skipped.append("Stap 7 (Chamferen): Overgeslagen (bestaand halffabricaat — afbramen op bijbewerkte features).")
+        skipped.append("Stap 7 (Chamferen): Overgeslagen (bestaand halffabricaat - afbramen op bijbewerkte features).")
     elif s7.enabled:
         # Resolve chamfer size from explicit PartSpec edge_treatments if present, else SOP default
         chamfer_mm = s7.default_chamfer_mm

@@ -118,7 +118,7 @@ export default function AccuracyDashboardPage() {
         notes: logNotes.trim(),
       })
       setLogNotes('')
-      setMsg({ ok: true, text: 'Werkelijke cyclustijd opgeslagen — kalibratie opnieuw berekend.' })
+      setMsg({ ok: true, text: 'Werkelijke cyclustijd opgeslagen - kalibratie opnieuw berekend.' })
       load()
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) })
@@ -282,7 +282,7 @@ export default function AccuracyDashboardPage() {
             <section className="panel">
               <div className="panel-title">
                 <span>Kalibratievoorstellen (SOP-recepten & Calculatie v2)</span>
-                <span className="text-xs font-normal text-slate-400">Nooit blind automatisch — 1-klik goedkeuring door werkvoorbereider</span>
+                <span className="text-xs font-normal text-slate-400">Nooit blind automatisch - 1-klik goedkeuring door werkvoorbereider</span>
               </div>
               {cal.proposals.length === 0 ? (
                 <p className="px-3 py-3 text-sm text-slate-400">

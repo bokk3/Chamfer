@@ -56,7 +56,7 @@ Installeer de add-in zoals beschreven in [Fusion-add-in](/docs/fusion-add-in/). 
 ## Toegang vanaf andere toestellen
 
 De backend bindt bewust alleen op loopback. Wil je de werkplek op een tablet aan de machine of vanaf een andere pc
-gebruiken, publiceer hem dan via een versleutelde tunnel die jij beheert — bijvoorbeeld `tailscale serve` binnen je
+gebruiken, publiceer hem dan via een versleutelde tunnel die jij beheert - bijvoorbeeld `tailscale serve` binnen je
 eigen tailnet. Stel dan `PUBLIC_TAILSCALE_URL` in zodat QR-codes op tekeningen en opspanbladen naar dat adres wijzen.
 
 ## Controleren

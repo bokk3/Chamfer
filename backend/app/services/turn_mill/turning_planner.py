@@ -250,7 +250,7 @@ def generate_turning_nc(
     stickout_mm = val.total_length_mm + profile.default_parting_blade_mm
     if val.max_od_mm > 0 and (stickout_mm / val.max_od_mm) > 3.5:
         warnings.append(
-            f"Hoge uitsteekverhouding L/D={stickout_mm / val.max_od_mm:.1f} (uitsteek {stickout_mm:.1f} mm) — overweeg meedraaiend center."
+            f"Hoge uitsteekverhouding L/D={stickout_mm / val.max_od_mm:.1f} (uitsteek {stickout_mm:.1f} mm) - overweeg meedraaiend center."
         )
 
     # Resolve lathe tools

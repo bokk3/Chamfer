@@ -597,7 +597,7 @@ def _pct(a: int, n: int) -> str:
 
 def render_report(meta: dict, variants: list[Variant], price: tuple[float | None, float | None]) -> tuple[str, dict]:
     js: dict[str, Any] = {"meta": meta, "variants": {}}
-    lines = [f"# Round-trip benchmark — {meta['timestamp']}", "",
+    lines = [f"# Round-trip benchmark - {meta['timestamp']}", "",
              f"LLM: `{meta['llm']}` · seed {meta['seed']} · {meta['synthetic']} synthetic part(s) + "
              f"{meta['fixtures']} fixture PDF(s) · tolerances: bbox ±{BBOX_TOL_MM} mm, volume < {VOLUME_TOL * 100:g} %, "
              f"features ±{FEATURE_TOL_MM} mm", ""]
@@ -636,7 +636,7 @@ def render_report(meta: dict, variants: list[Variant], price: tuple[float | None
                 f"({u['reasoning_tokens']:,}) | {sm['cost'] if sm['cost'] is not None else '-'} |")
         lines.append("")
         for name, sm in rows:
-            lines += [f"**{name} — per feature type**", "", "| Type | GT | Pred | TP | Precision | Recall |",
+            lines += [f"**{name} - per feature type**", "", "| Type | GT | Pred | TP | Precision | Recall |",
                       "|---|---|---|---|---|---|"]
             for t, v in sm["per_type"].items():
                 lines.append(f"| {t} | {v['gt']} | {v['pred']} | {v['tp']} | {v['precision'] if v['precision'] is not None else '-'} | "

@@ -25,7 +25,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       const next = `${window.location.pathname}${window.location.search}${window.location.hash}`
       window.location.assign(`/auth/login?next=${encodeURIComponent(next)}`)
     }
-    throw new ApiError(401, 'Sessie verlopen — opnieuw inloggen.')
+    throw new ApiError(401, 'Sessie verlopen - opnieuw inloggen.')
   }
   if (!res.ok) {
     let detail: unknown = res.statusText

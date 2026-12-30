@@ -207,7 +207,7 @@ async def download_cam_artifact(
 
 
 # --------------------------------------------------------------------------- #
-# Tier 3 — Fusion 360 Bridge Queue, Templates & Heartbeat
+# Tier 3 - Fusion 360 Bridge Queue, Templates & Heartbeat
 # --------------------------------------------------------------------------- #
 
 

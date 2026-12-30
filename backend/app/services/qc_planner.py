@@ -1,6 +1,6 @@
 """Deterministic EN ISO 286 & ISO 2768 QC inspection planner (SPEC_V3_0 §3).
 
-Uses ``app.services.iso286`` directly — never rewrites lookup tables.
+Uses ``app.services.iso286`` directly - never rewrites lookup tables.
 """
 
 from __future__ import annotations

@@ -8,11 +8,11 @@ body:
     attributes:
       label: 5-Layer Architecture Fit (see docs/ARCHITECTUUR_FILOSOFIE_V6.md)
       options:
-        - Layer 0 — Process / PMI Attribute (grinding, heat treat, Ra, GD&T)
-        - Layer 1 — Canonical 2.5D / Turn-Mill Primitive or UI Dimension Translator
-        - Layer 2 — Generic ProfileGroove / DIN Preset
-        - Layer 3 — Parametric Product Family (Zero-AI-CAD)
-        - Layer 4 — STEP+PDF Dual-Input / 5-Axis / 3D Printing
+        - Layer 0 - Process / PMI Attribute (grinding, heat treat, Ra, GD&T)
+        - Layer 1 - Canonical 2.5D / Turn-Mill Primitive or UI Dimension Translator
+        - Layer 2 - Generic ProfileGroove / DIN Preset
+        - Layer 3 - Parametric Product Family (Zero-AI-CAD)
+        - Layer 4 - STEP+PDF Dual-Input / 5-Axis / 3D Printing
         - Infrastructure / Docker / Shopfloor UX
     validations:
       required: true

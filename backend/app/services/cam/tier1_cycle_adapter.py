@@ -96,7 +96,7 @@ class Tier1CycleAdapter(CAMBackend):
         warnings = list(plan.safety.warnings)
         if spec.requires_complex_3d_fallback or any(isinstance(f, PocketPolygon) for f in spec.features):
             warnings.append(
-                "Bevat vrije contouren/3D-vlakken — overweeg Tier 2 (FreeCAD Headless) of Tier 3 (Fusion Bridge)."
+                "Bevat vrije contouren/3D-vlakken - overweeg Tier 2 (FreeCAD Headless) of Tier 3 (Fusion Bridge)."
             )
 
         safe_code = ensure_safety_header(

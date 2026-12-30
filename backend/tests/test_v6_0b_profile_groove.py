@@ -79,7 +79,7 @@ def test_tslot_din650_geometry_and_undercut_entry_exit_dfm():
 
 
 def test_circular_oring_revolve_dovetail_semicircle_and_polyline(tmp_path: Path):
-    # 1) Circular O-ring groove built via revolve() — exact torus-rectangular volume 2*pi*R*w*d
+    # 1) Circular O-ring groove built via revolve() - exact torus-rectangular volume 2*pi*R*w*d
     oring = ProfileGroove(
         id="G_ORING",
         face="top",

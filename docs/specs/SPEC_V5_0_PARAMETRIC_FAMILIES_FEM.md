@@ -1,14 +1,14 @@
-# SPEC v5.0 — Parametrische 3D-Productfamilies, AI Parameter-Intake & Lokale FEM Pre-Check
+# SPEC v5.0 - Parametrische 3D-Productfamilies, AI Parameter-Intake & Lokale FEM Pre-Check
 
 > **Versie:** 5.0.0  
 > **Bouwt voort op:** `SPEC_V3_0_CNC_BRIDGE_QC_ERP.md` (v3.0), `SPEC_V3_5_HYBRID_CAM_ENGINE.md` (v3.5), `SPEC_V4_0_STEP_PDF_DUAL_INPUT.md` (v4.0), `SPEC_V4_5_TURN_MILL_ROTATIONAL.md` (v4.5), `SPEC_V4_8_5AX_MULTI_SETUP_HANDOFF.md` (v4.8)  
-> **Doel:** Vanaf nul deterministische, productieklare 3D-onderdelen binnen complexe productfamilies genereren (zoals precisie-flenzen/lagerhuizen, custom monoblock autovelgen/velgharten en open waaiers) zonder één regel onbetrouwbare AI-CAD-code — compleet met automatische invariant-bewaking, AI parameter-intake en een lokale FEM-sterkte voorfilter:
+> **Doel:** Vanaf nul deterministische, productieklare 3D-onderdelen binnen complexe productfamilies genereren (zoals precisie-flenzen/lagerhuizen, custom monoblock autovelgen/velgharten en open waaiers) zonder één regel onbetrouwbare AI-CAD-code - compleet met automatische invariant-bewaking, AI parameter-intake en een lokale FEM-sterkte voorfilter:
 > 1. **Modulaire Productfamilie-Engine (`backend/app/services/families/`):** Plug-in architectuur (`ProductFamily` ABC + `FamilyRegistry`) met 3 ingebouwde deterministische `build123d`-generatoren:
->    - `precision_flange_hub` (Precisie-flenzen, lagerhuizen & adapter-naven — hoogste directe werkplaatswaarde).
+>    - `precision_flange_hub` (Precisie-flenzen, lagerhuizen & adapter-naven - hoogste directe werkplaatswaarde).
 >    - `monoblock_wheel` (Custom gesmede monoblock velg / 2-3 delig velghart volgens ETRTO-velgbedmaten).
 >    - `open_impeller` (Centrifugaal open waaier / rotor met parametrische schoepen & spiebaan).
 > 2. **Hard Geometric Invariants (`invariants.py`):** Controleert vóórdat de CAD-kernel start alle fysieke en verspaantechnische randvoorwaarden (wanddiktes, steekcirkel-randafstanden, spaak-overlap, ET-inbouw, remklauwvrijloop) zodat fillets en booleans nooit kapotgaan.
-> 3. **AI-Gestuurde Parameter-Intake (`family_intake.py`):** Vertaalt een klantmail, specificatietekst of ruwe schets via `deepseek-flash` uitsluitend naar het strikte JSON-schema van een familie + `missing_params` — de deterministische kernel bouwt vervolgens de waterdichte STEP, EN ISO-tekening, QC-plan en v4.8 Multi-Setup Fusion `.f3d`.
+> 3. **AI-Gestuurde Parameter-Intake (`family_intake.py`):** Vertaalt een klantmail, specificatietekst of ruwe schets via `deepseek-flash` uitsluitend naar het strikte JSON-schema van een familie + `missing_params` - de deterministische kernel bouwt vervolgens de waterdichte STEP, EN ISO-tekening, QC-plan en v4.8 Multi-Setup Fusion `.f3d`.
 > 4. **Lokale Headless FEM Pre-Check (`Gmsh` + `CalculiX ccx` + Analytische Fallback):** Draait een lichte lineair-statische sterkte- en vervormingscheck met kleuroverlay (`fem_stress.glb`) in Three.js, altijd voorzien van de harde disclaimer dat dit een ontwerp-voorfilter is en géén formele certificering (TÜV/JWL/CE).
 
 ---
@@ -107,7 +107,7 @@ pdf-to-step/
 
 ## 3. De 3 Ingebouwde Deterministische Productfamilies
 
-### 3.1 Familie 1 — Precisie-Flens & Lagerhuis (`flange_hub_family.py`)
+### 3.1 Familie 1 - Precisie-Flens & Lagerhuis (`flange_hub_family.py`)
 *Hoogste directe ROI in elke verspanende werkplaats.*
 * **Geometrie (`build123d`):**
   1. `Revolve` rond Z-as: flensplaat + optionele centreer-kraag (`pilot_spigot_od_mm` met `g6`/`h6`) + doorlopende of getrapte lagerzitting (`bearing_seat_diam_mm` met `H7` en borst) + optionele O-ring groef (`oring_groove`).
@@ -115,7 +115,7 @@ pdf-to-step/
   3. Automatische veilige afrondingen (`fillet`) op de flens-naar-naaf overgang en afschuiningen (`chamfer`) op lagerzitting en buitendiameter.
 * **Automatische downstream metadata:** XCAF Rood op `H7`/`g6`, Blauw op schroefdraad, `MultiSetupPlan` (Op 1 Draaien → Op 2 Frezen) en compleet EN ISO 286 QC-plan.
 
-### 3.2 Familie 2 — Custom Monoblock Velg / Velghart (`monoblock_wheel_family.py`)
+### 3.2 Familie 2 - Custom Monoblock Velg / Velghart (`monoblock_wheel_family.py`)
 * **Geometrie (`build123d`):**
   1. **ETRTO-velgbed (`revolve`):** Leest bead-seat diameter (`rim_diameter_inch * 25.4`), J-breedte (`rim_width_j * 25.4`), hielrandhoogte (`17.5 mm`), dubbele veiligheidshump (`H2`) en drop-center well uit `data/etrto_rim_profiles.json` en draait de volledige ton (of uitsluitend de velghart-ring bij `construction="center_only"` voor 2-/3-delige velgen).
   2. **Naaf & Montagevlak:** Gepositioneerd exact op de gevraagde inbouwdiepte (`offset_et_mm` t.o.v. velgmidden), met naafgat (`centerbore_mm`, `H7`), conische 60° of R14 bolconische wielboutzittingen (`lug_count` op `pcd_mm`) en optionele gewichtsuitsparingen (*back-pad pocketing*) aan de achterzijde.
@@ -124,7 +124,7 @@ pdf-to-step/
      * Snijdt het ventielgat (`Ø11.3 mm`) op de ETRTO-ventielpositie.
   4. **Automatische downstream metadata:** Flagt spaken direct voor v4.8 `LATHE_PLUS_5AX` 85%-Fusion handoff (`Op 1 Turning` van de smeedling → `Op 2 5-Axis Milling` van spaken & `5x112` steekcirkel).
 
-### 3.3 Familie 3 — Centrifugaal Open Waaier / Rotor (`open_impeller_family.py`)
+### 3.3 Familie 3 - Centrifugaal Open Waaier / Rotor (`open_impeller_family.py`)
 * **Geometrie (`build123d`):**
   1. `Revolve` van achterplaat (*shroud/backplate*) + centrale naaf + pasboring (`bore_diameter_mm`, `H7`) + optionele DIN 6885 spiebaan (`keyway_width_mm × keyway_depth_mm`).
   2. Parametrische schoepen (`blade_count`, `blade_height_mm`, `blade_thickness_mm`, `blade_sweep_angle_deg` van recht `0°` tot achterovergebogen `45°`) gegenereerd via 2D-boogprofiel + `extrude` + veilige voet-afronding (`root_fillet_mm`) en polaire array.
@@ -132,7 +132,7 @@ pdf-to-step/
 
 ---
 
-## 4. Module 2 — AI Parameter-Intake (`family_intake.py`)
+## 4. Module 2 - AI Parameter-Intake (`family_intake.py`)
 
 Maakt het mogelijk dat een klant of verkoper een korte tekst plakt (bijv. *"Klant vraagt een 19x8.5J gesmede 10-spaaks velg in 6061-T6 voor Audi RS3: 5x112, ET42, naaf 57.1, 60 graden conisch"*) of een ruwe schets uploadt:
 
@@ -159,15 +159,15 @@ Maakt het mogelijk dat een klant of verkoper een korte tekst plakt (bijv. *"Klan
 
 ---
 
-## 5. Module 3 — Lokale Headless FEM Pre-Check (`fem_runner.py` & `fem_inp_builder.py`)
+## 5. Module 3 - Lokale Headless FEM Pre-Check (`fem_runner.py` & `fem_inp_builder.py`)
 
 ### 5.1 Twee Uitvoeringsmodi (Automatische Fallback)
-1. **Volledige Lokale 3D FEM (`method="calculix_fem"` — wanneer `gmsh` + `ccx` aanwezig zijn):**
+1. **Volledige Lokale 3D FEM (`method="calculix_fem"` - wanneer `gmsh` + `ccx` aanwezig zijn):**
    * **Meshing (`gmsh` Python API of CLI):** Laadt `model.step`, genereert een tweedegraads tetraëder-mesh (`C3D10` of snel `C3D4` in preview-modus) binnen max. 30 seconden en selecteert knoopgroepen voor inklemming (`FIX_NODES`, bijv. montagevlak / pasboring) en belasting (`LOAD_NODES`, bijv. velgrand / flensrand / schoepvlak).
-   * **Deck-generatie (`fem_inp_builder.py` — in starter pack):** Schrijft een schoon CalculiX `.inp`-bestand met `*MATERIAL`, `*ELASTIC` (`E_mpa`, `poisson_nu`), `*BOUNDARY`, `*CLOAD` / `*DLOAD` en `*NODE FILE (U)` + `*EL FILE (S)`.
+   * **Deck-generatie (`fem_inp_builder.py` - in starter pack):** Schrijft een schoon CalculiX `.inp`-bestand met `*MATERIAL`, `*ELASTIC` (`E_mpa`, `poisson_nu`), `*BOUNDARY`, `*CLOAD` / `*DLOAD` en `*NODE FILE (U)` + `*EL FILE (S)`.
    * **Oplossen (`ccx` subprocess, timeout 120 s):** Draait CalculiX volledig lokaal en leest maximale Von Mises spanning ($\sigma_{\text{vM},\max}$) en maximale vervorming ($\delta_{\max}$) uit het `.frd` / `.dat`-resultaat.
    * **3D Heatmap (`fem_stress.glb`):** Mapt Von Mises spanning per oppervlakte-knoop naar een intuïtieve kleurschaal (Blauw → Groen → Geel → Rood bij ≥ 80% van $R_{p0,2}$) als vertex colors in `.glb` voor directe weergave in Three.js.
-2. **Analytische Snelle Pre-Check (`method="analytical_precheck"` — altijd beschikbaar, <10 ms):**
+2. **Analytische Snelle Pre-Check (`method="analytical_precheck"` - altijd beschikbaar, <10 ms):**
    * Gebruikt klassieke, conservatieve mechanica-formules in `invariants.py` (o.a. spaak-buigspanning onder radiale/bochtbelasting, flens-afschuiving/buiging, centrifugaal-schoepspanning bij opgegeven RPM) om direct een eerste veiligheidsfactor (`SF = Rp0.2 / sigma_est`) te geven, zelfs op machines zonder CalculiX.
 
 ### 5.2 Beoordelingsdrempels & Verplichte Disclaimer
@@ -228,19 +228,19 @@ CREATE TABLE IF NOT EXISTS fem_reports (
 
 ## 7. Parallelle Taakverdeling voor Coding Agents (Agents 37 t/m 40)
 
-### Agent 37 — Deterministische `build123d` Familie-Builders (Flens, Velg, Waaier)
+### Agent 37 - Deterministische `build123d` Familie-Builders (Flens, Velg, Waaier)
 - **Scope:** `services/families/flange_hub_family.py`, `monoblock_wheel_family.py`, `open_impeller_family.py`, `tests/test_family_builders.py`.
 - **Definition of Done:** Alle 3 families bouwen op standaard presets een waterdichte `build123d` solid (`is_valid == True`, `len(solids()) == 1`) met exacte bbox/boringmaten (`±0.05 mm`), schrijven XCAF-kleuren weg en registreren zich in `FamilyRegistry`.
 
-### Agent 38 — AI Parameter-Intake & Families REST API
+### Agent 38 - AI Parameter-Intake & Families REST API
 - **Scope:** `services/families/family_intake.py`, `api/families.py`, `db.py` migraties (`family_builds`, `fem_reports`).
 - **Definition of Done:** Vrije klanttekst wordt betrouwbaar gemapt op familie-JSON met expliciete `missing_params`; `/validate` weigert ongeldige geometrie binnen 50 ms; `/build` koppelt het resultaat naadloos aan bestaande job-artifacts, v3.0 QC en v4.8 Quote v2.
 
-### Agent 39 — Headless Gmsh + CalculiX FEM Runner & Heatmap Exporter
+### Agent 39 - Headless Gmsh + CalculiX FEM Runner & Heatmap Exporter
 - **Scope:** `services/families/fem_runner.py`, `tests/test_fem_runner.py`.
 - **Definition of Done:** Detecteert `gmsh`/`ccx` via healthcheck; genereert bij aanwezigheid een tet-mesh + `.inp` (via `fem_inp_builder.py`), draait `ccx`, parsed Von Mises + vervorming en schrijft vertex-colored `fem_stress.glb`; valt bij afwezigheid van `gmsh`/`ccx` foutloos terug op `analytical_precheck` met de verplichte disclaimer.
 
-### Agent 40 — Frontend Productfamilie Configurator & 3D FEM Stress Overlay
+### Agent 40 - Frontend Productfamilie Configurator & 3D FEM Stress Overlay
 - **Scope:** `frontend/src/pages/FamilyConfiguratorPage.tsx`, `frontend/src/components/FemStressOverlay.tsx`, navigatielink in hoofdbalk.
 - **Definition of Done:** Gebruiker kiest een familie (of plakt een klantmail in "AI Intake"), ziet live invariant-fouten tijdens het schuiven van sliders/maten, bouwt de 3D STEP met één klik, schakelt de Von Mises FEM-heatmap in Three.js aan/uit met duidelijke kleurlegenda + veiligheidsfactor + onverwijderbare disclaimer; `npm run build` slaagt met nul fouten.
 

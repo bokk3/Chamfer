@@ -12,7 +12,7 @@
       "requires_enclosure": false,
       "shrinkage_pct": 0.2,
       "max_overhang_deg": 50.0,
-      "note": "Stijf, maatvast, makkelijk te printen — ideaal voor prototypes en pasmodellen"
+      "note": "Stijf, maatvast, makkelijk te printen - ideaal voor prototypes en pasmodellen"
     },
     {
       "id": "petg",
@@ -25,7 +25,7 @@
       "requires_enclosure": false,
       "shrinkage_pct": 0.35,
       "max_overhang_deg": 45.0,
-      "note": "Taai, chemisch en temperatuurbestendiger dan PLA — algemene werkplaatsstandaard"
+      "note": "Taai, chemisch en temperatuurbestendiger dan PLA - algemene werkplaatsstandaard"
     },
     {
       "id": "asa",
@@ -38,7 +38,7 @@
       "requires_enclosure": true,
       "shrinkage_pct": 0.6,
       "max_overhang_deg": 45.0,
-      "note": "UV- en weerbestendig, hoge hittebestendigheid (~95 °C) — gesloten behuizing aanbevolen"
+      "note": "UV- en weerbestendig, hoge hittebestendigheid (~95 °C) - gesloten behuizing aanbevolen"
     },
     {
       "id": "abs",
@@ -51,7 +51,7 @@
       "requires_enclosure": true,
       "shrinkage_pct": 0.7,
       "max_overhang_deg": 45.0,
-      "note": "Slagvast, goed nabewerkbaar — vereist gesloten behuizing tegen kromtrekken"
+      "note": "Slagvast, goed nabewerkbaar - vereist gesloten behuizing tegen kromtrekken"
     },
     {
       "id": "pc",
@@ -90,7 +90,7 @@
       "requires_enclosure": true,
       "shrinkage_pct": 0.45,
       "max_overhang_deg": 45.0,
-      "note": "Koolstofvezelversterkt nylon — zeer stijf & hittebestendig (geharde nozzle vereist)"
+      "note": "Koolstofvezelversterkt nylon - zeer stijf & hittebestendig (geharde nozzle vereist)"
     }
   ]
 }

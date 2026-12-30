@@ -1,4 +1,4 @@
-# SPEC v4.0 — `STEP + PDF` Dual-Input, B-Rep Tolerantie-Matching & 3D-DFM Gatekeeper
+# SPEC v4.0 - `STEP + PDF` Dual-Input, B-Rep Tolerantie-Matching & 3D-DFM Gatekeeper
 
 > **Versie:** 4.0.0  
 > **Bouwt voort op:** `ARCHITECTURE.md` (v1.0), `SPEC_V1_5_CAM_SHOPFLOOR.md` (v1.5), `SPEC_V2_0_MULTISIDE_FIXTURING.md` (v2.0), `SPEC_V3_0_CNC_BRIDGE_QC_ERP.md` (v3.0), `SPEC_V3_5_HYBRID_CAM_ENGINE.md` (v3.5)  
@@ -27,9 +27,9 @@ Note: 6 geverifieerde v4.0 starter-bestanden uit `v4_0_starter_pack.zip` staan A
 - `backend/tests/test_v4_0_starter.py`
 
 Implementeer v4.0 strikt volgens SPEC_V4_0_STEP_PDF_DUAL_INPUT.md met de volgende harde randvoorwaarden:
-1. GEEN 3D-RECONSTRUCTIE UIT PDF IN DUAL-INPUT: Wanneer een job zowel `.step` als `.pdf` ontvangt, blijft de geüploade `.step` de enige geometrische bron van waarheid. `deepseek-flash` extraheert UITSLUITEND `PdfAnnotationSet` (callouts, toleranties, schroefdraad, ruwheid, GD&T, titelblok) — nooit blokmaten of CAD-code.
+1. GEEN 3D-RECONSTRUCTIE UIT PDF IN DUAL-INPUT: Wanneer een job zowel `.step` als `.pdf` ontvangt, blijft de geüploade `.step` de enige geometrische bron van waarheid. `deepseek-flash` extraheert UITSLUITEND `PdfAnnotationSet` (callouts, toleranties, schroefdraad, ruwheid, GD&T, titelblok) - nooit blokmaten of CAD-code.
 2. GEEN STILZWIJGEND GOKKEN BIJ MATCHING: Behoud de logica in `brep_matcher.py` en `test_v4_0_starter.py` 100% groen. Bij meerdere mogelijke vlakgroepen wordt een binding verplicht gemarkeerd als `AMBIGUOUS` met alle kandidaat-`face_indices` zodat de gebruiker het juiste vlak kan aanklikken in de 3D-viewer.
-3. KERN- & NOMINALE DIAMETER VOOR SCHROEFDRAAD: Klant-STEP's modelleren tapgaten soms op kerndiameter (bijv. Ø12.5 voor M14x1.5) en soms op nominale diameter (Ø14.0). `brep_matcher.py` ondersteunt beide deterministisch — behoud deze regel ook in de STEP-inspector en XCAF-kleurcoder.
+3. KERN- & NOMINALE DIAMETER VOOR SCHROEFDRAAD: Klant-STEP's modelleren tapgaten soms op kerndiameter (bijv. Ø12.5 voor M14x1.5) en soms op nominale diameter (Ø14.0). `brep_matcher.py` ondersteunt beide deterministisch - behoud deze regel ook in de STEP-inspector en XCAF-kleurcoder.
 4. ECHTE B-REP 3D-DFM (OCCT/OCP): Ondersnijdingen, dunne wanden en gereedschapsbereik worden berekend op de echte B-Rep/mesh-geometrie via `build123d`/OCP + `trimesh` raycasting (nooit op basis van bounding-box vuistregels alleen) en getoetst aan `data/tools.json` + `data/dfm_3d_rules.json`.
 5. GEEN BREEKPUNTEN OP v1.0–v3.5: Bestaande single-PDF jobs, DXF-jobs, templates, NC-skeletten, 3-Tier CAM en QC-sessies blijven 100% achterwaarts compatibel.
 
@@ -108,7 +108,7 @@ pdf-to-step/
 
 ---
 
-## 3. Module 1 — STEP B-Rep Inspector & Face-Indexed GLB (`step_inspector.py`)
+## 3. Module 1 - STEP B-Rep Inspector & Face-Indexed GLB (`step_inspector.py`)
 
 Om een klant-STEP deterministisch te matchen én in de browser per vlak aanklikbaar te maken, extraheert `step_inspector.py` één stabiele vlaknummering (`face_index: 0..N-1` in de exacte volgorde van `TopExp_Explorer(shape, TopAbs_FACE)`):
 
@@ -120,11 +120,11 @@ Om een klant-STEP deterministisch te matchen én in de browser per vlak aanklikb
    * **Rotatie-hint (`is_predominantly_rotational`):** Controleert welk percentage van het totale oppervlak uit coaxiale omwentelingsvlakken (`cylinder`, `cone`, `torus` rond een gedeelde hoofdas) bestaat. Boven `45%` wordt `rotational_hint=True` gezet (klaar voor v4.5 Turn-Mill en Tier 3 Turning).
 3. **Face-Tagged Preview Mesh (`preview_faces.glb` + `face_map.json`):**
    * Tesselate elk B-Rep-vlak afzonderlijk met OCCT `BRepMesh_IncrementalMesh` en bouw één `.glb`-bestand met per-triangle `face_index`-mapping (in `face_map.json` of per-face sub-meshes `face_<idx>`).
-   * Zo weet `StepFaceBinder.tsx` bij een muisklik in Three.js direct: *"Gebruiker klikte op `face_42`"* — en licht alle vlakken van een binding direct op in 3D.
+   * Zo weet `StepFaceBinder.tsx` bij een muisklik in Three.js direct: *"Gebruiker klikte op `face_42`"* - en licht alle vlakken van een binding direct op in 3D.
 
 ---
 
-## 4. Module 2 — PDF Annotation Extractor (`pdf_annotator.py`)
+## 4. Module 2 - PDF Annotation Extractor (`pdf_annotator.py`)
 
 Hergebruikt de bewezen `PyMuPDF` tekst/vector-extractie + high-res tiling uit v1.0, maar stuurt een **streng afgebakende annotatie-prompt** naar `deepseek-flash`:
 
@@ -140,7 +140,7 @@ Hergebruikt de bewezen `PyMuPDF` tekst/vector-extractie + high-res tiling uit v1
 
 ---
 
-## 5. Module 3 — Deterministische B-Rep Matcher (`brep_matcher.py` — in starter pack)
+## 5. Module 3 - Deterministische B-Rep Matcher (`brep_matcher.py` - in starter pack)
 
 Koppelt elke `PdfCallout` deterministisch aan `StepGeometryInventory`:
 
@@ -157,7 +157,7 @@ Koppelt elke `PdfCallout` deterministisch aan `StepGeometryInventory`:
 
 ---
 
-## 6. Module 4 — XCAF-Kleurcodering & Directe QC-Koppeling
+## 6. Module 4 - XCAF-Kleurcodering & Directe QC-Koppeling
 
 ### 6.1 XCAF-Annotator (`xcaf_annotator.py`)
 Zodra alle bindings zijn bevestigd (of op expliciete export-actie), leest `xcaf_annotator.py` de originele klant-STEP in via `OCP.STEPCAFControl_Reader`, wijst de vaste werkplaatskleuren uit `data/dfm_3d_rules.json` toe aan elke gebonden `TopoDS_Face` via `XCAFDoc_ColorTool`, en schrijft `annotated_model.step` weg als ISO 10303 AP214/AP242:
@@ -175,7 +175,7 @@ Breidt v3.0 `qc_planner.py` uit zodat `GET /api/jobs/{job_id}/qc/plan` ook zonde
 
 ---
 
-## 7. Module 5 — 2D-PDF Complexity Gatekeeper (`complexity_gatekeeper.py` — in starter pack)
+## 7. Module 5 - 2D-PDF Complexity Gatekeeper (`complexity_gatekeeper.py` - in starter pack)
 
 Draait vóór Vision-extractie op elke **single-PDF** upload (`POST /api/jobs`) om zinloze AI-3D-reconstructie op vrije 3D-vormen te stoppen:
 
@@ -187,7 +187,7 @@ Draait vóór Vision-extractie op elke **single-PDF** upload (`POST /api/jobs`) 
 
 ---
 
-## 8. Module 6 — 3D-DFM Engine v3 (`dfm_3d.py`)
+## 8. Module 6 - 3D-DFM Engine v3 (`dfm_3d.py`)
 
 Analyseert elke B-Rep STEP (zowel Dual-Input als directe STEP-uploads) tegen `data/dfm_3d_rules.json` en `data/tools.json`:
 
@@ -251,19 +251,19 @@ CREATE TABLE IF NOT EXISTS dfm_3d_reports (
 
 ## 10. Parallelle Taakverdeling voor Coding Agents (Agents 25 t/m 28)
 
-### Agent 25 — STEP B-Rep Inspector, Face-Indexed GLB & XCAF Annotator
+### Agent 25 - STEP B-Rep Inspector, Face-Indexed GLB & XCAF Annotator
 - **Scope:** `services/dual_input/step_inspector.py`, `xcaf_annotator.py`, `tests/test_step_inspector.py`.
 - **Definition of Done:** Extraheert uit elke `build123d` test-STEP (incl. een gesimuleerde velgnaaf met `Ø66.6` naafgat + `5x Ø12.5` op `PCD 112`) een exacte `StepGeometryInventory` met `is_bolt_circle=True` en `pcd_mm ≈ 112.0`; exporteert `preview_faces.glb` + `face_map.json`; schrijft AP214 XCAF-kleuren weg die bij herinlezen via `STEPCAFControl_Reader` verifieerbaar op de juiste vlakken zitten.
 
-### Agent 26 — PDF Annotation Extractor, Complexity Gatekeeper Wiring & QC Bridge
+### Agent 26 - PDF Annotation Extractor, Complexity Gatekeeper Wiring & QC Bridge
 - **Scope:** `services/dual_input/pdf_annotator.py`, `qc_bridge.py`, integratie van `complexity_gatekeeper.py` in `pipeline.py`, uitbreiding `api/qc.py`.
 - **Definition of Done:** `pdf_annotator.py` levert valide `PdfAnnotationSet` via `deepseek-flash` (zonder CAD-code); single-PDF uploads met hoge spline-dichtheid pauzeren netjes in `awaiting_step`; `GET /api/jobs/{id}/qc/plan` werkt volledig op een Dual-Input job zonder `PartSpec`.
 
-### Agent 27 — 3D-DFM Engine v3 & Dual-Input API
+### Agent 27 - 3D-DFM Engine v3 & Dual-Input API
 - **Scope:** `services/dual_input/dfm_3d.py`, `api/dual_input.py`, `db.py` migraties, `tests/test_dfm_3d.py`, `tests/test_dual_input_api.py`.
 - **Definition of Done:** `test_dfm_3d.py` bewijst deterministische detectie op synthetische STEP-fixtures van: (a) een 1,2 mm dunne wand (flagt `WARNING`/`ERROR`), (b) een T-gleuf ondersnijding op `+Z` (flagt undercut), en (c) een 50 mm diep Ø4 gat dat niet in `tools.json` past (flagt tool reach `ERROR`).
 
-### Agent 28 — Frontend Dual-Input, 3D Face Binder & 3D-DFM Overlay
+### Agent 28 - Frontend Dual-Input, 3D Face Binder & 3D-DFM Overlay
 - **Scope:** `frontend/src/components/DualInputUpload.tsx`, `StepFaceBinder.tsx`, `Dfm3DOverlayPanel.tsx`, integratie in upload- en job-scherm.
 - **Definition of Done:** Gebruiker kan `.step` + `.pdf` samen uploaden; split-screen toont links de PDF + calloutlijst en rechts de klikbare 3D-STEP (`StepFaceBinder.tsx`) waarbij een klik op een 3D-vlak het oranje `AMBIGUOUS` item direct groen (`USER_CONFIRMED`) maakt; `Dfm3DOverlayPanel.tsx` kleurt dunne wanden en undercuts aan/uit in 3D; `npm run build` slaagt met nul fouten.
 

@@ -147,7 +147,7 @@ def _match_thread_callout(
                 candidate_face_indices=cand_faces,
                 match_reason=(
                     f"Diameter voor M{major:g}x{pitch:g} gevonden (kern Ø{tap_drill:g} / nominaal Ø{major:g}), "
-                    f"maar aantal komt niet exact overeen met {callout.count}x — selecteer vlakken in 3D."
+                    f"maar aantal komt niet exact overeen met {callout.count}x - selecteer vlakken in 3D."
                 ),
             )
         return FaceAnnotationBinding(
@@ -182,7 +182,7 @@ def _match_thread_callout(
         confidence=0.65,
         candidate_face_indices=cand_faces,
         match_reason=(
-            f"{len(candidates)} gelijke groepen van {callout.count}x M{major:g}x{pitch:g} gevonden — "
+            f"{len(candidates)} gelijke groepen van {callout.count}x M{major:g}x{pitch:g} gevonden - "
             "bevestig juiste groep in 3D."
         ),
     )
@@ -247,7 +247,7 @@ def _match_hole_or_shaft_tolerance(
             confidence=0.65,
             candidate_face_indices=cand_faces,
             match_reason=(
-                f"{len(exact)} cilinder-groepen met Ø{callout.nominal_mm:g} mm ({callout.count}x) gevonden — "
+                f"{len(exact)} cilinder-groepen met Ø{callout.nominal_mm:g} mm ({callout.count}x) gevonden - "
                 "selecteer juiste vlak(ken) in 3D."
             ),
             iso286=iso_info,
@@ -311,7 +311,7 @@ def _match_surface_or_gdt(
             confidence=0.50,
             candidate_face_indices=top_faces,
             match_reason=(
-                f"{callout.kind.value} vereist visuele vlakkeuze — top {len(top_faces)} grootste pasvlakken voorgesteld."
+                f"{callout.kind.value} vereist visuele vlakkeuze - top {len(top_faces)} grootste pasvlakken voorgesteld."
             ),
         )
 
@@ -345,7 +345,7 @@ def match_annotations_to_step(
                 callout=callout,
                 status=FaceBindingStatus.AMBIGUOUS if callout.nominal_mm else FaceBindingStatus.UNMATCHED,
                 confidence=0.40 if callout.nominal_mm else 0.0,
-                match_reason="Lineaire maat of opmerking — bevestig referentievlakken of neem over in QC.",
+                match_reason="Lineaire maat of opmerking - bevestig referentievlakken of neem over in QC.",
             )
         bindings.append(binding)
 

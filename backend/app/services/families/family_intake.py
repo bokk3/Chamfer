@@ -1,6 +1,6 @@
 """AI-Assisted Parameter Intake for Parametric Product Families (SPEC_V5_0 §4).
 
-HARD CONSTRAINT — ZERO-AI CAD CODE:
+HARD CONSTRAINT - ZERO-AI CAD CODE:
 ``deepseek-flash`` is ONLY permitted to extract strict Pydantic family parameters into
 ``FamilyIntakeResult`` (with explicit ``missing_params``, ``applied_defaults``, and ``confidence``).
 All 3D CAD geometry is built 100% deterministically by the ``build123d`` family plugins.

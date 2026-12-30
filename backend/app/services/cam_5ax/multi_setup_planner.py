@@ -42,12 +42,12 @@ def build_multi_setup_plan(
 
     if accessibility.requires_5ax_simultaneous:
         review_reasons.append(
-            f"{len(accessibility.simultaneous_5ax_face_indices)} vlak(ken) vereisen 5-assig simultaan — "
+            f"{len(accessibility.simultaneous_5ax_face_indices)} vlak(ken) vereisen 5-assig simultaan - "
             "directe NC-export geblokkeerd totdat Fusion Machine Simulation is geverifieerd."
         )
     if accessibility.unreachable_face_indices:
         review_reasons.append(
-            f"{len(accessibility.unreachable_face_indices)} vlak(ken) niet direct bereikbaar in standaard 3+2 — "
+            f"{len(accessibility.unreachable_face_indices)} vlak(ken) niet direct bereikbaar in standaard 3+2 - "
             "controleer speciaalgereedschap of extra opspanning."
         )
 
@@ -58,7 +58,7 @@ def build_multi_setup_plan(
     ]
     if thin_walls:
         min_w = min(float(f.get("measured_value_mm") or 1.5) for f in thin_walls)
-        review_reasons.append(f"Dunne wand gedetecteerd ({min_w:.2f} mm < 2,0 mm) — verifieer opspankracht & snijdiepte.")
+        review_reasons.append(f"Dunne wand gedetecteerd ({min_w:.2f} mm < 2,0 mm) - verifieer opspankracht & snijdiepte.")
 
     # Pattern A: Rotational / Wheel / Flange -> Op 1 Turning + Op 2 Milling (or integrated Turn-Mill)
     if route in (RecommendedMachineRoute.LATHE_PLUS_5AX, RecommendedMachineRoute.LATHE_PLUS_3AX) or accessibility.rotational_hint:

@@ -55,7 +55,7 @@ class ToolSpec(_Model):
         return not self.materials or group == "unknown" or group in self.materials
 
     def label(self) -> str:
-        return f"{self.id} — {self.name}" if self.name else self.id
+        return f"{self.id} - {self.name}" if self.name else self.id
 
 
 class ToolLibrary(_Model):

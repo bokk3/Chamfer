@@ -3,7 +3,7 @@ title: STEP & dual-input
 description: Klantmodellen ongewijzigd gebruiken en toleranties uit de PDF aan exacte vlakken koppelen.
 ---
 
-Voor complexe 3D-delen — vrije vormen, schuine vlakken, gietstukken — is het onnodig en foutgevoelig om een model
+Voor complexe 3D-delen - vrije vormen, schuine vlakken, gietstukken - is het onnodig en foutgevoelig om een model
 uit een 2D-tekening te reconstrueren als de klant een STEP meestuurt. Chamfer gebruikt dan het klantmodel zelf.
 
 ## Complexiteitspoort
@@ -15,7 +15,7 @@ Je koppelt het klantmodel, of kiest bewust om het als 2,5D-onderdeel verder te b
 
 Upload STEP en PDF samen:
 
-- het **klantmodel blijft 100 % ongewijzigd** — nooit herbouwd uit een mesh of een schets;
+- het **klantmodel blijft 100 % ongewijzigd** - nooit herbouwd uit een mesh of een schets;
 - de PDF wordt gelezen voor de aanduidingen: schroefdraad (`M8 ↧12`), passingen (`Ø20 H7`), ruwheid (`Ra 0.8`) en
   vorm- en plaatstoleranties.
 

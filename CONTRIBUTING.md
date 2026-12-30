@@ -28,15 +28,15 @@ The app runs on **http://127.0.0.1:8620** with live backend reload and persisten
   npm ci
   npm run typecheck && npm run build
   ```
-  > **Important:** Never run `npm run build` concurrently with `pytest` — Vite empties `frontend/dist/` during a build, which breaks FastAPI SPA tests. Always run `pytest` first, then `npm run build`.
+  > **Important:** Never run `npm run build` concurrently with `pytest` - Vite empties `frontend/dist/` during a build, which breaks FastAPI SPA tests. Always run `pytest` first, then `npm run build`.
 
 ---
 
 ## 2. Architecture Compass
 
 Before adding a new CAD feature, CAM operation, or UI panel, read:
-1. [ARCHITECTURE.md](ARCHITECTURE.md) — Core B-Rep, schema-first, and security contracts.
-2. [docs/ARCHITECTUUR_FILOSOFIE_V6.md](docs/ARCHITECTUUR_FILOSOFIE_V6.md) — The 8 design principles and 5-Layer decision tree (Layer 0 PMI → Layer 1 primitives → Layer 2 `ProfileGroove` → Layer 3 product families → Layer 4 Dual-Input).
+1. [ARCHITECTURE.md](ARCHITECTURE.md) - Core B-Rep, schema-first, and security contracts.
+2. [docs/ARCHITECTUUR_FILOSOFIE_V6.md](docs/ARCHITECTUUR_FILOSOFIE_V6.md) - The 8 design principles and 5-Layer decision tree (Layer 0 PMI → Layer 1 primitives → Layer 2 `ProfileGroove` → Layer 3 product families → Layer 4 Dual-Input).
 
 ### Non-Negotiable Rules
 - **No mesh-to-STEP shortcuts:** All subtractive CAD output must be native `build123d` / OCCT B-Rep.
@@ -68,4 +68,4 @@ Pushing a `v*.*.*` tag automatically publishes a **GitHub Release** (`.github/wo
 1. Create a topic branch from `main` (`feat/<topic>` or `fix/<topic>`).
 2. Add focused unit/integration tests under `backend/tests/`.
 3. Verify `pytest`, `frontend` build, and (if docs changed) `website` build.
-4. Open a PR using the repository PR template — GitHub Actions CI will run backend, frontend, website, and Docker smoke tests automatically.
+4. Open a PR using the repository PR template - GitHub Actions CI will run backend, frontend, website, and Docker smoke tests automatically.

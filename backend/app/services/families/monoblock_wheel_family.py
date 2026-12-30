@@ -63,7 +63,7 @@ def build_monoblock_wheel_qc_plan(
             max_mm=cb_lim.max_mm,
             suggested_instrument="Driepuntsbinnenmicrometer",
             critical=True,
-            notes="XCAF Rood — kritische centreerpassing",
+            notes="XCAF Rood - kritische centreerpassing",
         )
     )
     b += 1
@@ -200,7 +200,7 @@ class MonoblockWheelFamily(ProductFamily[MonoblockWheelParams]):
         job_id: str,
         output_dir: Path,
     ) -> FamilyBuildResult:
-        # 1. INVARIANTS FIRST — never touch OCCT if invalid
+        # 1. INVARIANTS FIRST - never touch OCCT if invalid
         inv = self.validate_invariants(params)
         if not inv.is_valid:
             msgs = "; ".join(f"[{v.code}] {v.message}" for v in inv.violations if v.severity == "ERROR")

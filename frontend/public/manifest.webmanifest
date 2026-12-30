@@ -1,7 +1,7 @@
 {
   "name": "Chamfer",
   "short_name": "Chamfer",
-  "description": "Van tekening tot eerste spaan — gemeten, gefreesd, gecontroleerd.",
+  "description": "Van tekening tot eerste spaan - gemeten, gefreesd, gecontroleerd.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

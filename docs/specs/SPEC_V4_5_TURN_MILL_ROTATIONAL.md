@@ -1,11 +1,11 @@
-# SPEC v4.5 — Draai-Frees (`Turn-Mill`), Rotatiegeometrie (`PartSpec v3.0`) & ISO Draai-NC
+# SPEC v4.5 - Draai-Frees (`Turn-Mill`), Rotatiegeometrie (`PartSpec v3.0`) & ISO Draai-NC
 
 > **Versie:** 4.5.0  
 > **Bouwt voort op:** `SPEC_V3_0_CNC_BRIDGE_QC_ERP.md` (v3.0), `SPEC_V3_5_HYBRID_CAM_ENGINE.md` (v3.5), `SPEC_V4_0_STEP_PDF_DUAL_INPUT.md` (v4.0)  
-> **Doel:** De volledige draaibank- en draai-freeshelft van de werkplaats ontsluiten voor assen, bussen, naven, flenzen en velgbedden — volledig deterministisch van 2D-PDF of parameters naar 3D B-Rep STEP, Multi-Proces SetupPlan, ISO draai-NC skelet, Fusion Turning en rotatie-QC:
+> **Doel:** De volledige draaibank- en draai-freeshelft van de werkplaats ontsluiten voor assen, bussen, naven, flenzen en velgbedden - volledig deterministisch van 2D-PDF of parameters naar 3D B-Rep STEP, Multi-Proces SetupPlan, ISO draai-NC skelet, Fusion Turning en rotatie-QC:
 > 1. **`PartSpec v3.0` (Achterwaarts compatibel):** Nieuwe ruwmateriaaltypes (`cylinder`, `tube`, `ring`, `forging`), 2D `revolve_profile` (buiten- & binnencontour), `polar_pattern` (steekcirkels & radiale dwarsgaten), draaigroeven, uit-/inwendige draad en sleutelvlakken (`wrench_flat` / `hex`).
 > 2. **Deterministische `build123d` Turn-Mill Compiler:** Bouwt uit `revolve_profile` een waterdichte omwentelingssolid (`revolve()` om de Z-as), past axiale/radiale `polar_pattern`-features en sleutelvlakken toe en tagt passingvlakken (`h6`/`g6`/`H7`) voor XCAF.
-> 3. **Multi-Proces `SetupPlan` (Op 1 Draaien → Op 2 Frezen):** Splitst bewerkingen automatisch op in draaibewerkingen (klauwplaat-opspanning, kopvlakken, langs-/binnendraaien, steken, draadsnijden, afsteken) en freesbewerkingen (steekcirkel, sleuven, sleutelvlakken) — of combineert ze op een C/Y-as Turn-Mill centrum.
+> 3. **Multi-Proces `SetupPlan` (Op 1 Draaien → Op 2 Frezen):** Splitst bewerkingen automatisch op in draaibewerkingen (klauwplaat-opspanning, kopvlakken, langs-/binnendraaien, steken, draadsnijden, afsteken) en freesbewerkingen (steekcirkel, sleuven, sleutelvlakken) - of combineert ze op een C/Y-as Turn-Mill centrum.
 > 4. **Tier 1 Deterministische ISO Draai-NC (`iso_turning.nc.j2`):** Genereert simulator-klare Fanuc/ISO draaicycli (`G50` + `G96`, `G71`/`G70`, `G75`, `G76`, `G74`) met harde veiligheidsregels (o.a. verplichte toerentalbegrenzing `G50` en strikte radius-naar-diameterconversie `X = 2 × R`).
 > 5. **Tier 3 Fusion Bridge Turning & Rotatie-QC:** Breidt `cam_executor.py` uit met `TurningOperation` setups en voegt rondloop/slingering (`↗`) + as-passingen (`h6`/`g6`/`k6`) toe aan het QC-plan.
 
@@ -89,7 +89,7 @@ pdf-to-step/
 
 ---
 
-## 3. Module 1 — `PartSpec v3.0` & Profile Validator (in starter pack)
+## 3. Module 1 - `PartSpec v3.0` & Profile Validator (in starter pack)
 
 ### 3.1 Nieuwe Geometrie-objecten (`part_spec_v3.py`)
 * **`StockSpecV3`:**
@@ -111,7 +111,7 @@ pdf-to-step/
 
 ---
 
-## 4. Module 2 — Deterministische `build123d` Turn-Mill Compiler (`turn_mill_compiler.py`)
+## 4. Module 2 - Deterministische `build123d` Turn-Mill Compiler (`turn_mill_compiler.py`)
 
 Bouwt elke `PartSpecV3` met `stock_type != "block"` deterministisch naar een geldige B-Rep solid:
 
@@ -132,14 +132,14 @@ Bouwt elke `PartSpecV3` met `stock_type != "block"` deterministisch naar een gel
 
 ---
 
-## 5. Module 3 — Multi-Proces `SetupPlan` & ISO Draai-NC
+## 5. Module 3 - Multi-Proces `SetupPlan` & ISO Draai-NC
 
 ### 5.1 Multi-Proces Planner (`turn_mill_planner.py`)
 Bepaalt automatisch de werkvolgorde en machine-toewijzing:
 * **Pure draai-onderdelen** (geen `polar_patterns`, geen `wrench_flats`, geen niet-ronde pockets):
-  * `Op 1 (Turning — Voorzijde)` + optioneel `Op 1B (Turning — Achterzijde / Zachte Klauwplaten)` als er achteraan geprofileerd moet worden of een diepe ondersnijding zit.
+  * `Op 1 (Turning - Voorzijde)` + optioneel `Op 1B (Turning - Achterzijde / Zachte Klauwplaten)` als er achteraan geprofileerd moet worden of een diepe ondersnijding zit.
 * **Draai-frees onderdelen** (bijv. velgnaaf, flens met steekcirkel `5x112`, as met sleutelvlakken):
-  * **Route A (Gescheiden machinepark — default):** `Op 1 (CNC Draaibank: Draaien + Centergat)` → `Op 2 (3-Asser / 5-Asser Frees: Steekcirkel, sleuven, sleutelvlakken)`.
+  * **Route A (Gescheiden machinepark - default):** `Op 1 (CNC Draaibank: Draaien + Centergat)` → `Op 2 (3-Asser / 5-Asser Frees: Steekcirkel, sleuven, sleutelvlakken)`.
   * **Route B (Turn-Mill Centrum met C/Y-as):** `Op 1 (Gecombineerde Turn-Mill Setup)` wanneer de gebruiker profiel `turnmill_cy_5ax` kiest.
 
 ### 5.2 Deterministische ISO Draai-NC (`turning_planner.py` + `iso_turning.nc.j2`)
@@ -159,7 +159,7 @@ Gebruikt uitsluitend `iso_turning.nc.j2` (in starter pack) gevoed door `lathe_pr
 
 ---
 
-## 6. Module 4 — Tier 3 Fusion Turning & Rotatie-QC
+## 6. Module 4 - Tier 3 Fusion Turning & Rotatie-QC
 
 ### 6.1 Fusion Bridge Turning Uitbreiding (`cam_executor.py`)
 Wanneer een Tier-3 CAM-taak een `setup_plan` met `process == "turning"` ontvangt:
@@ -188,19 +188,19 @@ Breidt v3.0 `qc_planner.py` uit voor `PartSpecV3`:
 
 ## 8. Parallelle Taakverdeling voor Coding Agents (Agents 29 t/m 32)
 
-### Agent 29 — `build123d` Turn-Mill Compiler & Multi-Proces SetupPlan
+### Agent 29 - `build123d` Turn-Mill Compiler & Multi-Proces SetupPlan
 - **Scope:** `services/turn_mill/turn_mill_compiler.py`, `turn_mill_planner.py`, `tests/test_turn_mill_compiler.py`.
 - **Definition of Done:** Compileert zowel de **velgnaaf** (`revolve` + `5x112` axiale steekcirkel + `Ø66.6 H7`) als de **getrapte as** (`revolve` + `Ø20 g6` + draaigroef + `SW17` sleutelvlakken) naar geldige, waterdichte STEP-bestanden met exacte afmetingen (`±0.01 mm`) en XCAF-kleuren; splitst `SetupPlan` correct in Op 1 Turning + Op 2 Milling.
 
-### Agent 30 — ISO Turning Planner, Safety Validator & Fusion Turning Extension
+### Agent 30 - ISO Turning Planner, Safety Validator & Fusion Turning Extension
 - **Scope:** `services/turn_mill/turning_planner.py`, `api/turn_mill.py`, `fusion_addin/PdfToStepCamBridge/cam_executor.py` (TurningOperation), `tests/test_turn_mill_nc.py`.
 - **Definition of Done:** Genereert via `iso_turning.nc.j2` een foutloos draai-NC bestand met `G50` vóór elke `G96`, exacte `X = 2 * r_mm` diametercoördinaten, `G71`/`G70` voor OD en ID (met negatieve `U` op ID), `G75` groef en `G76` draad (onder `G97`); blokkeert te grote diameters of ontbrekende binnendraaivrijloop met HTTP 422.
 
-### Agent 31 — Rotational PDF Vision Extractor & Rotational QC
+### Agent 31 - Rotational PDF Vision Extractor & Rotational QC
 - **Scope:** `services/turn_mill/rotational_qc.py`, uitbreiding `deepseek_client.py` (Turn-Mill extractieprompt), uitbreiding `api/qc.py`.
 - **Definition of Done:** Genereert automatisch QC-plannen voor assen/flenzen met zowel as-passingen (`Ø20 g6` → `19.980 – 19.993 mm`) als rondloopchecks (`↗`) en uitwendige draadringen (`GO/NO-GO`).
 
-### Agent 32 — Frontend 2D Doorsnede-Viewer & Multi-Proces Turn-Mill Panel
+### Agent 32 - Frontend 2D Doorsnede-Viewer & Multi-Proces Turn-Mill Panel
 - **Scope:** `frontend/src/components/RevolveProfilePreview.tsx`, `TurnMillSetupPanel.tsx`, integratie in job-editor en `CamOrchestratorPanel.tsx`.
 - **Definition of Done:** Toont een live gesynchroniseerde 2D `(R, Z)` halve-doorsnede SVG (inclusief spilas, klauwplaat-aanduiding, berekende ruwstaf-omtrek en een 2D vooraanzicht met de `polar_pattern`-steekcirkel); laat gebruiker Op 1 (Draaien) en Op 2 (Frezen) afzonderlijk of als Turn-Mill draaien; `npm run build` slaagt met nul fouten.
 
