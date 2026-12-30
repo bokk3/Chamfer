@@ -28,7 +28,8 @@ def decode_qr(pdf: Path, page: int = 0) -> str:
         pix = doc[page].get_pixmap(dpi=300)
     img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
     gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY if pix.n == 3 else cv2.COLOR_RGBA2GRAY)
-    text, _, _ = cv2.QRCodeDetector().detectAndDecode(gray)
+    # QRCodeDetector cannot read about 4 % of valid codes (the job id in the URL is random, so the test was flaky)
+    text, _, _ = cv2.QRCodeDetectorAruco().detectAndDecode(gray)
     return text
 
 
