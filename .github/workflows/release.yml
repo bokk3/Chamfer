@@ -63,7 +63,10 @@ jobs:
       id-token: write
       attestations: write
     outputs:
-      digest: ${{ steps.publish.outputs.release-digest }}
+      digest: ${{ steps.image.outputs.image-digest }}
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/chamfer
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -71,30 +74,87 @@ jobs:
           persist-credentials: false
 
       - name: Verify the exact version is available
-        env:
-          RELEASE_VERSION: ${{ needs.version.outputs.version }}
-          IMAGE: ghcr.io/${{ github.repository }}
         run: bash scripts/check-release-version.sh
 
-      - name: Publish and verify the image
-        id: publish
+      - name: Build and upload only by digest
+        id: image
         uses: michielvha/docker-release-action@2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # v2.0.1
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ github.token }}
           project: chamfer
-          version: ${{ needs.version.outputs.version }}
-          build-args: CHAMFER_VERSION=${{ needs.version.outputs.version }}
+          platforms: linux/amd64
+          matrix-mode: build
+          build-args: CHAMFER_VERSION=${{ env.RELEASE_VERSION }}
           cache-from: type=gha,scope=chamfer
           cache-to: type=gha,scope=chamfer,mode=max
-          trivy-scan: 'true'
-          trivy-severity: HIGH,CRITICAL
-          trivy-exit-code: '1'
-          cosign-sign: 'true'
-          sbom: 'true'
-          attest-provenance: 'true'
-          attest-sbom: 'true'
+
+      - name: Log in for digest verification and promotion
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
+      - name: Check out the shared scanner installer
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: michielvha/docker-release-action
+          ref: 2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # v2.0.1
+          path: .release-tools
+          persist-credentials: false
+
+      - name: Install checksum-verified Trivy
+        run: |
+          scanner="$RUNNER_TEMP/chamfer-trivy"
+          bash .release-tools/scripts/install-trivy.sh v0.76.2 "$RUNNER_ARCH" "$scanner"
+          printf '%s\n' "$scanner" >> "$GITHUB_PATH"
+
+      - name: Scan and smoke-test the exact digest
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.image-digest }}
+          CHAMFER_EXPECTED_VERSION: ${{ env.RELEASE_VERSION }}
+        run: |
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          ref="$IMAGE@$IMAGE_DIGEST"
+          trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$ref"
+          bash scripts/smoke-test-image.sh "$ref"
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign the checked image
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.image-digest }}
+        run: cosign sign --yes "$IMAGE@$IMAGE_DIGEST"
+
+      - name: Generate the SPDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.image.outputs.image-digest }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: true
+          upload-release-assets: false
+
+      - name: Attest the build
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.image-digest }}
+          push-to-registry: true
+
+      - name: Attest the SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.image-digest }}
+          sbom-path: sbom.spdx.json
+          push-to-registry: true
+
+      - name: Promote the verified digest
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.image-digest }}
+        run: bash scripts/promote-release-image.sh
 
   release:
     needs: [version, image]

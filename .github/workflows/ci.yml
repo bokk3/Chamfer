@@ -146,8 +146,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: michielvha/gitversion-tag-action@edd24f53fc70559e3337cd3dcf1ccc56b4d57f57 # v7.0.11
+        id: version
         with:
           configFilePath: GitVersion.yml
+          dry-run: 'true'
+
+      - name: Preview release notes
+        uses: vhco-pro/gh-release-action@4cffda0616b19c9aa3a818757499eb4e8ddcb8e4 # v0.2.4
+        with:
+          tag: v${{ steps.version.outputs.semVer }}
           dry-run: 'true'
 
   docker:
